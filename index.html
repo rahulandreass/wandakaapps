@@ -2,14 +2,23 @@
 <html lang="id" class="dark">
 <head>
     
-    <style>
+<style>
   /* 1. Bikin semua tulisan & gambar lebih besar */
   html {
-    font-size: 19px;
+    font-size: 25px;
   }
 
   /* 2. KUNCI BIAR TETAP VERSI MOBILE */
   /* Walaupun dibuka di laptop / layar gede, tetap selebar HP */
+  @media (min-width: 480px) {
+    body {
+      max-width: 480px !important;
+      margin: 0 !important;
+      border-left: 1px solid #222;
+      border-right: 1px solid #222;
+      box-shadow: 0 0 40px rgba(0,0,0,0.5);
+      font-size: auto !important;
+    }
   }
 </style>
 </head>
