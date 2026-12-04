@@ -1,27 +1,22 @@
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
-    
-<style>
-  /* 1. Bikin semua tulisan & gambar lebih besar */
-  html {
-    font-size: 25px;
-  }
 
-  /* 2. KUNCI BIAR TETAP VERSI MOBILE */
-  /* Walaupun dibuka di laptop / layar gede, tetap selebar HP */
-  @media (min-width: 480px) {
-    body {
-      max-width: 480px !important;
-      margin: 0 !important;
-      border-left: 1px solid #222;
-      border-right: 1px solid #222;
-      box-shadow: 0 0 40px rgba(0,0,0,0.5);
-      font-size: auto !important;
-    }
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+  html, body {
+    height: 100dvh !important;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 18px;
   }
 </style>
-</head>
 
     <style>
   #lockScreen{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:white;text-align:center}
@@ -3086,6 +3081,55 @@ async function getStreetName(lat, lng) {
         }
 
 
+
+        let chatLongPressTimer = null;
+        let chatLongPressTriggered = false;
+        function startChatMessagePress(messageId) {
+            if (chatSelectMode) return;
+            chatLongPressTriggered = false;
+            clearTimeout(chatLongPressTimer);
+            chatLongPressTimer = setTimeout(() => {
+                chatLongPressTriggered = true;
+                chatSelectMode = true;
+                selectedChatMessageIds.clear();
+                selectedChatMessageIds.add(messageId);
+                renderApp();
+                openChatMessageActions();
+            }, 1000);
+        }
+        function cancelChatMessagePress() { clearTimeout(chatLongPressTimer); }
+        function openChatMessageActions() {
+            closeChatMessageActions();
+            const header = document.querySelector('#app header');
+            if (!header || !chatSelectMode || !selectedChatMessageIds.size) return;
+            const anchor = header.querySelector('button[title="Opsi pesan terpilih"]');
+            if (!anchor) return;
+            const menu = document.createElement('div');
+            menu.id = 'chat-message-actions';
+            menu.className = 'absolute right-3 top-[calc(100%+8px)] z-[100020] w-48 rounded-2xl card-surface rgb-border-glow p-2 shadow-2xl fade-in';
+            menu.innerHTML = `
+              <div class="px-2 py-1.5 text-[10px] font-extrabold uppercase tracking-wider opacity-55">Aksi pesan (${selectedChatMessageIds.size})</div>
+              <button type="button" onclick="editSelectedChatMessage(); closeChatMessageActions()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm font-semibold"><i data-lucide="pencil" class="w-4 h-4 text-amber-300"></i>Edit</button>
+              <button type="button" onclick="deleteSelectedChatMessages(); closeChatMessageActions()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm font-semibold"><i data-lucide="trash-2" class="w-4 h-4 text-rose-300"></i>Hapus</button>
+              <div class="h-px bg-white/10 my-1"></div>
+              <button type="button" onclick="closeChatMessageActions(); resetPartnerChat()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm font-semibold"><i data-lucide="rotate-ccw" class="w-4 h-4 text-violet-300"></i>Reset seluruh chat</button>`;
+            header.style.position = 'relative';
+            header.appendChild(menu);
+            if (window.lucide) lucide.createIcons({root:menu});
+            setTimeout(() => document.addEventListener('pointerdown', handleChatActionOutside, {once:true}), 0);
+        }
+        function handleChatActionOutside(event) {
+            const menu = document.getElementById('chat-message-actions');
+            if (menu && !menu.contains(event.target) && !event.target.closest('[title="Opsi pesan terpilih"]')) menu.remove();
+        }
+        function closeChatMessageActions() { document.getElementById('chat-message-actions')?.remove(); }
+        function cancelChatMessageSelection() {
+            chatSelectMode = false;
+            selectedChatMessageIds.clear();
+            closeChatMessageActions();
+            renderApp();
+        }
+
         function toggleChatSelectMode() {
             chatSelectMode = !chatSelectMode;
             selectedChatMessageIds.clear();
@@ -3096,6 +3140,11 @@ async function getStreetName(lat, lng) {
             if (!messageId) return;
             if (selectedChatMessageIds.has(messageId)) selectedChatMessageIds.delete(messageId);
             else selectedChatMessageIds.add(messageId);
+            // Jika semua centang dibatalkan, keluar dari mode select dan sembunyikan centang.
+            if (selectedChatMessageIds.size === 0) {
+                chatSelectMode = false;
+                closeChatMessageActions();
+            }
             renderApp();
         }
 
@@ -3597,20 +3646,20 @@ async function getStreetName(lat, lng) {
                             </p>
                         </div>
                     </div>
+                    ${chatSelectMode ? `
+                    <div class="flex items-center gap-2 shrink-0 relative">
+                        <span class="text-xs font-extrabold text-cyan-300 min-w-[52px] text-right">${selectedChatMessageIds.size} dipilih</span>
+                        <button type="button" onclick="openChatMessageActions()" title="Opsi pesan terpilih" class="w-9 h-9 rounded-xl rgb-btn-gradient text-white flex items-center justify-center shadow active:scale-95 transition">
+                            <i data-lucide="more-vertical" class="w-5 h-5"></i>
+                        </button>
+                        <button type="button" onclick="cancelChatMessageSelection()" title="Batalkan pilihan" class="w-9 h-9 rounded-xl card-surface text-slate-300 flex items-center justify-center">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>` : `
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="startInteractiveCall('audio', 'chat')" title="Panggilan Suara" class="w-9 h-9 rounded-2xl card-surface text-cyan-300 flex items-center justify-center active:scale-95 transition">
-                            <i data-lucide="phone" class="w-4 h-4"></i>
-                        </button>
-                        <button type="button" onclick="startInteractiveCall('video', 'chat')" title="Panggilan Video" class="w-9 h-9 rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shadow active:scale-95 transition">
-                            <i data-lucide="video" class="w-4 h-4"></i>
-                        </button>
-                        <button type="button" onclick="toggleChatSelectMode()" title="Pilih pesan untuk dihapus" aria-label="Pilih pesan" class="w-9 h-9 rounded-2xl card-surface text-amber-300 flex items-center justify-center active:scale-95 transition">
-                            <i data-lucide="list-checks" class="w-4 h-4"></i>
-                        </button>
-                        <button id="reset-chat-button" type="button" onclick="resetPartnerChat()" title="Reset seluruh chat" aria-label="Reset seluruh chat" class="w-9 h-9 rounded-2xl card-surface text-rose-300 flex items-center justify-center active:scale-95 transition hover:bg-rose-500/15">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
+                        <button type="button" onclick="startInteractiveCall('audio', 'chat')" title="Panggilan Suara" class="w-9 h-9 rounded-2xl card-surface text-cyan-300 flex items-center justify-center active:scale-95 transition"><i data-lucide="phone" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="startInteractiveCall('video', 'chat')" title="Panggilan Video" class="w-9 h-9 rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shadow active:scale-95 transition"><i data-lucide="video" class="w-4 h-4"></i></button>
+                    </div>`}
                 </header>
 
                 <div id="partner-chat-scroll" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3 flex flex-col">
@@ -3626,8 +3675,8 @@ async function getStreetName(lat, lng) {
                         return `
                             <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'} fade-in group">
                                 <div class="flex items-center gap-2 ${isMine ? 'flex-row-reverse' : 'flex-row'}">
-                                    ${chatSelectMode ? `<input type="checkbox" aria-label="Pilih pesan" ${selectedChatMessageIds.has(msg.id) ? 'checked' : ''} onchange="toggleChatMessageSelection('${escapeHtml(msg.id)}')" class="w-4 h-4 accent-rose-500 shrink-0">` : ''}
-                                <div class="relative max-w-[84%] rounded-2xl px-3.5 py-2.5 ${isMine ? 'chat-bubble-me rounded-br-sm' : 'chat-bubble-partner rounded-bl-sm'}">
+                                ${chatSelectMode ? `<button type="button" aria-label="${selectedChatMessageIds.has(msg.id) ? 'Batalkan pilihan pesan' : 'Pilih pesan'}" onclick="event.stopPropagation(); toggleChatMessageSelection('${escapeHtml(msg.id)}')" class="shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-150 ${selectedChatMessageIds.has(msg.id) ? 'bg-cyan-400 border-cyan-300 text-slate-950 scale-100' : 'bg-slate-900/70 border-slate-400/80 hover:border-cyan-300 scale-95'}"><i data-lucide="${selectedChatMessageIds.has(msg.id) ? 'check' : ''}" class="w-3.5 h-3.5"></i></button>` : ''}
+                                <div onpointerdown="startChatMessagePress('${escapeHtml(msg.id)}')" onpointerup="cancelChatMessagePress()" onpointerleave="cancelChatMessagePress()" onpointercancel="cancelChatMessagePress()" oncontextmenu="event.preventDefault(); startChatMessagePress('${escapeHtml(msg.id)}'); setTimeout(cancelChatMessagePress, 1050)" onclick="if(chatSelectMode && !event.target.closest('button,a,input,video,audio')) toggleChatMessageSelection('${escapeHtml(msg.id)}')" class="relative max-w-[84%] rounded-2xl px-3.5 py-2.5 transition-all duration-200 ${isMine ? 'chat-bubble-me rounded-br-sm' : 'chat-bubble-partner rounded-bl-sm'} ${chatSelectMode && selectedChatMessageIds.has(msg.id) ? 'ring-2 ring-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.35)] brightness-125 scale-[1.01]' : ''} ${chatSelectMode ? 'cursor-pointer hover:ring-1 hover:ring-cyan-300/70 hover:brightness-110' : 'hover:brightness-105'}">
                                     ${msg.replyTo ? `
                                         <div class="mb-2 pl-2.5 pr-2 py-1.5 rounded-xl bg-black/25 border-l-2 border-cyan-300 text-left">
                                             <div class="text-[9.5px] font-extrabold text-cyan-200 truncate">${escapeHtml(msg.replyTo.senderName || 'Pesan')}</div>
@@ -3710,20 +3759,7 @@ async function getStreetName(lat, lng) {
                         `;
                     }).join('')}
                 </div>
-
-                ${chatSelectMode ? `
-                    <div class="px-3 py-2 border-t border-rose-400/20 bg-rose-500/10 flex items-center justify-between gap-2 shrink-0">
-                        <span class="text-[11px] font-bold text-rose-200">${selectedChatMessageIds.size} pesan dipilih</span>
-                        <div class="flex gap-2">
-                            <button type="button" onclick="editSelectedChatMessage()" class="px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-extrabold"><i data-lucide="pencil" class="w-3 h-3 inline mr-1"></i>Edit</button>
-                            <button type="button" onclick="toggleChatSelectMode()" class="px-3 py-2 rounded-xl card-surface text-xs font-bold">Ndaji Sayang</button>
-                            
-                            <button type="button" onclick="deleteSelectedChatMessages()" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold"><i data-lucide="trash-2" class="w-3 h-3 inline mr-1"></i>Hapusmi Sayang?</button>
-                        </div>
-                    </div>
-                ` : ''}
-
-                ${activeReplyTarget ? `
+${activeReplyTarget ? `
                     <div class="px-3 py-2 border-t border-cyan-400/30 bg-cyan-500/10 flex items-center justify-between gap-2 shrink-0 fade-in">
                         <div class="min-w-0 border-l-2 border-cyan-400 pl-2">
                             <div class="text-[10px] font-extrabold text-cyan-300 truncate">Membalas ${escapeHtml(activeReplyTarget.senderName)}</div>
