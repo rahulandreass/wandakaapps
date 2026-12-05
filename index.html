@@ -688,6 +688,7 @@
 
         let boundPresenceUserId = null;
         let boundRealTrackFirebaseUserId = null;
+        let boundPartnerLocationUserId = null;
         let realTrackGeoWatchId = null;
         let realTrackDeviceSyncInterval = null;
         let realTrackBatteryObj = null;
@@ -698,8 +699,15 @@
         let lastRadarDataSignature = '';
         let radarRenderDebounceTimer = null;
 
+        window._meMarker = null;
+        window._partnerMarker = null;
+        window._centroidMarker = null;
+        window._pairLine = null;
+        window._meTrailLine = null;
+        window._partnerTrailLine = null;
+
         const CHAT_EMOJI_CATEGORIES = {
-            'Ekspresi': ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😜', '🤪', '😝', '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬', '🤥', '😔', '😪', '🤤', '😴', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '🤯', '🤠', '🥳', '😎', '🤓', '🧐', '😕', '😟', '🙁', '☹️', '😮', '😯', '😲', '😳', '🥺', '😦', '😧', '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱', '😤', '😡', '😠', '🤬', '😈', '👿', '💀', '☠️', '💩', '🤡', '👹', '👺', '👻', '👽', '👾', '🤖'],
+            'Ekspresi': ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😜', '🤪', '😝', '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬', '🤥', '😔', '😪', '🤤', '😴', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '🤯', '🤠', '🥳', '😎', '🤓', '🧐', '😕', '😟', '🙁', '☹️', '😮', '😯', '😲', '😳', '🥺', '😦', '😧', '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱', '😤', '😡', '😠', '🤬', '😈', '👿', '💀', '☠️', '💩', '🤡', '👹', '👺', '👻', '👽', '👾', '🤖'],
             'Cinta & Hati': ['❤️', '🧡', '💛', '💚', '💙', '💜', '🤎', '🖤', '🤍', '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '💟', '💌', '💋', '😻', '💑', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '🫶', '🫂', '🌹', '🥀', '🌷', '🌸', '💐', '🍫', '🧸', '🎀', '💍', '✨', '🌟', '💫', '🔥'],
             'Tangan & Gerak': ['👋', '🤚', '🖐️', '✋', '🖖', '👌', '🤌', '🤏', '✌️', '🤞', '🤟', '🤘', '🤙', '👈', '👉', '👆', '🖕', '👇', '☝️', '👍', '👎', '✊', '👊', '🤛', '🤜', '👏', '🙌', '👐', '🤲', '🤝', '🙏', '✍️', '💅', '🤳', '💪', '🦾', '🦵', '🦶', '👂', '👃', '👀', '👁️'],
             'Aktivitas & Alam': ['🎉', '🎊', '🎈', '🎂', '🎁', '🏆', '🥇', '🎮', '🎧', '🎵', '🎶', '🎤', '🎬', '📸', '📱', '💻', '🚗', '🛵', '✈️', '🚀', '🌍', '🌊', '☀️', '🌙', '⭐', '⚡', '🌈', '☕', '🧋', '🍜', '🍕', '🍔', '🍣', '🍰', '🍦', '🍓', '🍉', '🥑', '📍', '🗺️']
@@ -1577,8 +1585,12 @@
                     ACCOUNTS[partnerId].device.lastSeen = 'Offline';
                 }
 
-                if (prevOnline !== isOnlineNow && appState.currentUser && (appState.activeTab === 'chat' || appState.activeTab === 'calls' || appState.activeTab === 'radar')) {
-                    renderApp();
+                if (prevOnline !== isOnlineNow && appState.currentUser) {
+                    if (appState.activeTab === 'radar') {
+                        updateRadarTabDomAndMapOnly();
+                    } else if (appState.activeTab === 'chat' || appState.activeTab === 'calls') {
+                        renderApp();
+                    }
                 }
             };
 
@@ -1596,7 +1608,7 @@
                         } catch (_) {}
                     }
                     if (prevServerOnline !== connected && appState.currentUser && appState.activeTab === 'radar') {
-                        scheduleSafeRadarRefresh();
+                        updateRadarTabDomAndMapOnly();
                     }
                 });
 
@@ -1655,7 +1667,11 @@
                     const changed = ACCOUNTS[uid].displayName !== remoteName;
                     ACCOUNTS[uid].displayName = remoteName;
                     if (changed && appState.currentUser && appState.activeTab) {
-                        try { renderApp(); } catch (_) {}
+                        if (appState.activeTab === 'radar') {
+                            updateRadarTabDomAndMapOnly();
+                        } else {
+                            try { renderApp(); } catch (_) {}
+                        }
                     }
                 };
                 ref.on('value', handler);
@@ -1975,13 +1991,19 @@
         }
 
         // =========================================================================
-        // 5. REALTRACK RADAR, PETA LEAFLET & TELEMETRI LOKASI
+        // 5. REALTRACK RADAR, PETA LEAFLET & TELEMETRI LOKASI (ANTI-FLICKER)
         // =========================================================================
         function destroyLeafletMap() {
             const scrollEl = document.getElementById('realtrack-scroll-container');
             if (scrollEl) savedRadarScrollTop = scrollEl.scrollTop;
             mapMarkers = [];
             mapPolylines = [];
+            window._meMarker = null;
+            window._partnerMarker = null;
+            window._centroidMarker = null;
+            window._pairLine = null;
+            window._meTrailLine = null;
+            window._partnerTrailLine = null;
             if (leafletMap) {
                 try {
                     const center = leafletMap.getCenter();
@@ -1997,47 +2019,288 @@
             const me = getMe();
             const partner = getPartner();
             if (!me?.device || !partner?.device) return;
+            const c = calculateCentroidData();
 
-            if (Number.isFinite(me.device.lat) && Number.isFinite(me.device.lng)) {
+            const hasMeCoord = Number.isFinite(me.device.lat) && Number.isFinite(me.device.lng);
+            const hasPartnerCoord = Number.isFinite(partner.device.lat) && Number.isFinite(partner.device.lng);
+
+            if (hasMeCoord) {
+                const mePopupHtml = `<b>${escapeHtml(me.displayName)}</b><br>${escapeHtml(formatFullAddressLine(me.device) || 'Lokasi Aktif')}`;
                 if (!window._meMarker) {
-                    window._meMarker = L.marker([me.device.lat, me.device.lng], {
-                        icon: L.divIcon({
-                            className: '',
-                            html: `<img data-profile-avatar="${me.id}" src="${me.avatar}" style="width:38px;height:38px;border-radius:50%;border:3px solid #06b6d4;object-fit:cover">`,
-                            iconSize: [38, 38]
-                        })
-                    }).addTo(leafletMap);
+                    const meIcon = L.divIcon({
+                        className: 'custom-avatar-pin',
+                        html: `<img data-profile-avatar="${me.id}" src="${me.avatar}" class="w-full h-full object-cover" alt="${escapeHtml(me.displayName)}">`,
+                        iconSize: [38, 38],
+                        iconAnchor: [19, 19]
+                    });
+                    window._meMarker = L.marker([me.device.lat, me.device.lng], { icon: meIcon })
+                        .addTo(leafletMap)
+                        .bindPopup(mePopupHtml);
+                    mapMarkers.push(window._meMarker);
                 } else {
                     window._meMarker.setLatLng([me.device.lat, me.device.lng]);
+                    window._meMarker.setPopupContent(mePopupHtml);
+                }
+            } else if (window._meMarker) {
+                try { leafletMap.removeLayer(window._meMarker); } catch (_) {}
+                window._meMarker = null;
+            }
+
+            if (hasPartnerCoord) {
+                const partnerPopupHtml = `<b>${escapeHtml(partner.displayName)}</b><br>${escapeHtml(formatFullAddressLine(partner.device) || 'Lokasi Aktif')}`;
+                if (!window._partnerMarker) {
+                    const partnerIcon = L.divIcon({
+                        className: 'custom-avatar-pin partner',
+                        html: `<img data-profile-avatar="${partner.id}" src="${partner.avatar}" class="w-full h-full object-cover" alt="${escapeHtml(partner.displayName)}">`,
+                        iconSize: [38, 38],
+                        iconAnchor: [19, 19]
+                    });
+                    window._partnerMarker = L.marker([partner.device.lat, partner.device.lng], { icon: partnerIcon })
+                        .addTo(leafletMap)
+                        .bindPopup(partnerPopupHtml);
+                    mapMarkers.push(window._partnerMarker);
+                } else {
+                    window._partnerMarker.setLatLng([partner.device.lat, partner.device.lng]);
+                    window._partnerMarker.setPopupContent(partnerPopupHtml);
+                }
+            } else if (window._partnerMarker) {
+                try { leafletMap.removeLayer(window._partnerMarker); } catch (_) {}
+                window._partnerMarker = null;
+            }
+
+            if (hasMeCoord && hasPartnerCoord) {
+                const centroidPopupHtml = `<b>Total Jarak 2 User: ${c.pairDistKm} km</b><br>Terdekat: ${escapeHtml(c.nearestPlace.name)}`;
+                if (!window._centroidMarker) {
+                    const centroidIcon = L.divIcon({
+                        className: 'centroid-pin',
+                        html: '',
+                        iconSize: [24, 24],
+                        iconAnchor: [12, 12]
+                    });
+                    window._centroidMarker = L.marker([c.lat, c.lng], { icon: centroidIcon })
+                        .addTo(leafletMap)
+                        .bindPopup(centroidPopupHtml);
+                    mapMarkers.push(window._centroidMarker);
+                } else {
+                    window._centroidMarker.setLatLng([c.lat, c.lng]);
+                    window._centroidMarker.setPopupContent(centroidPopupHtml);
+                }
+
+                const pairCoords = [[me.device.lat, me.device.lng], [partner.device.lat, partner.device.lng]];
+                if (!window._pairLine) {
+                    window._pairLine = L.polyline(pairCoords, {
+                        color: '#22d3ee',
+                        weight: 2.5,
+                        dashArray: '6, 6',
+                        opacity: 0.85
+                    }).addTo(leafletMap);
+                    mapPolylines.push(window._pairLine);
+                } else {
+                    window._pairLine.setLatLngs(pairCoords);
+                }
+            } else {
+                if (window._centroidMarker) {
+                    try { leafletMap.removeLayer(window._centroidMarker); } catch (_) {}
+                    window._centroidMarker = null;
+                }
+                if (window._pairLine) {
+                    try { leafletMap.removeLayer(window._pairLine); } catch (_) {}
+                    window._pairLine = null;
                 }
             }
 
-            if (Number.isFinite(partner.device.lat) && Number.isFinite(partner.device.lng)) {
-                if (!window._partnerMarker) {
-                    window._partnerMarker = L.marker([partner.device.lat, partner.device.lng], {
-                        icon: L.divIcon({
-                            className: '',
-                            html: `<img data-profile-avatar="${partner.id}" src="${partner.avatar}" style="width:38px;height:38px;border-radius:50%;border:3px solid #ec4899;object-fit:cover">`,
-                            iconSize: [38, 38]
-                        })
-                    }).addTo(leafletMap);
-                } else {
-                    window._partnerMarker.setLatLng([partner.device.lat, partner.device.lng]);
+            const syncUserTrailPolyline = (account, lineKey, colorHex) => {
+                const trail = Array.isArray(account.device?.trail) ? account.device.trail.filter(pt => Number.isFinite(pt.lat) && Number.isFinite(pt.lng)) : [];
+                if (trail.length >= 2) {
+                    const latLngs = trail.map(pt => [pt.lat, pt.lng]);
+                    if (!window[lineKey]) {
+                        window[lineKey] = L.polyline(latLngs, { color: colorHex, weight: 3, opacity: 0.78 }).addTo(leafletMap);
+                        mapPolylines.push(window[lineKey]);
+                    } else {
+                        window[lineKey].setLatLngs(latLngs);
+                    }
+                } else if (window[lineKey]) {
+                    try { leafletMap.removeLayer(window[lineKey]); } catch (_) {}
+                    window[lineKey] = null;
                 }
-                if (partner.device.street) {
-                    window._partnerMarker.bindPopup(`${escapeHtml(partner.device.street)}`);
-                }
+            };
+
+            syncUserTrailPolyline(me, '_meTrailLine', '#06b6d4');
+            syncUserTrailPolyline(partner, '_partnerTrailLine', '#ec4899');
+        }
+
+        function buildRadarLocationsHtml(me, partner) {
+            return [me, partner].map(acc => {
+                const d = acc.device;
+                const isMoving = d.movementState === 'moving';
+                return `
+                    <div class="input-surface rounded-2xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <img data-profile-avatar="${acc.id}" src="${acc.avatar}" alt="${acc.displayName}" class="w-7 h-7 rounded-full object-cover shrink-0">
+                                <span class="text-xs font-extrabold truncate">${escapeHtml(acc.displayName)}</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[8.5px] font-extrabold ${isMoving ? 'bg-cyan-500/20 text-cyan-300' : 'bg-amber-500/20 text-amber-300'}">
+                                    ${isMoving ? 'SEDANG BEPERGIAN' : 'BERHENTI'}
+                                </span>
+                            </div>
+                            <span class="font-mono-tech text-[10px] text-cyan-300">${escapeHtml(d.speed)}</span>
+                        </div>
+                        <div class="text-[10px] leading-relaxed opacity-85">
+                            <div><strong class="text-cyan-300">Gedung & Jalan:</strong> ${escapeHtml(d.building || '-')} • ${escapeHtml(d.street || '-')}</div>
+                            <div><strong class="text-purple-300">Wilayah & Kode Pos:</strong> Kec. ${escapeHtml(d.kecamatan || '-')}, Kab/Kota ${escapeHtml(d.kabupaten || d.city || '-')}, Prov. ${escapeHtml(d.province || '-')} • Kode Pos ${escapeHtml(d.postalCode || '-')}</div>
+                            <div><strong class="text-emerald-300">Lokasi Bepergian:</strong> ${escapeHtml(d.travelLocation || d.movementDetail || '-')}</div>
+                            <div><strong class="text-amber-300">Lokasi Berhenti:</strong> ${escapeHtml(d.stopLocation || d.street || '-')}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function buildRadarTrailsHtml(me, partner) {
+            const meTrail = Array.isArray(me.device?.trail) ? me.device.trail : [];
+            const partnerTrail = Array.isArray(partner.device?.trail) ? partner.device.trail : [];
+            const combined = [
+                ...meTrail.map(pt => ({ ...pt, userName: me.displayName })),
+                ...partnerTrail.map(pt => ({ ...pt, userName: partner.displayName }))
+            ].slice(-6).reverse();
+
+            if (!combined.length) {
+                return `<div class="input-surface rounded-xl px-2.5 py-2 text-[10px] opacity-65 text-center">Belum ada riwayat jejak lokasi</div>`;
+            }
+
+            return combined.map(pt => `
+                <div class="input-surface rounded-xl px-2.5 py-1.5 text-[10px] flex items-center justify-between gap-2">
+                    <div class="min-w-0 truncate">
+                        <span class="font-extrabold text-cyan-300">${escapeHtml(pt.userName)}</span>
+                        <span class="opacity-80">• ${escapeHtml(pt.building || '')} (${escapeHtml(pt.street || '')})</span>
+                    </div>
+                    <span class="font-mono-tech text-[9px] opacity-65 shrink-0">${escapeHtml(pt.time || '')}</span>
+                </div>
+            `).join('');
+        }
+
+        function buildRadarDevicesHtml(me, partner) {
+            return [me, partner].map(acc => {
+                const d = acc.device;
+                const isDevOnline = Boolean(d.online);
+                return `
+                    <div class="input-surface rounded-2xl p-2.5 space-y-1 text-[10px]">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-extrabold truncate">${escapeHtml(acc.displayName)}</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[8px] font-extrabold shrink-0 ${isDevOnline ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${isDevOnline ? 'Online' : 'Offline'}</span>
+                        </div>
+                        <div class="font-bold text-cyan-300 truncate">${escapeHtml(d.customName || d.model)} • ${escapeHtml(d.os)}</div>
+                        <div class="opacity-70 truncate">GPS: ${escapeHtml(d.locationSource || 'Belum diizinkan')}</div>
+                        <div class="opacity-85 truncate">🔋 ${d.battery ?? '-'}% ${d.charging ? 'Charging' : ''} • ${escapeHtml(d.network || '-')}</div>
+                        <div class="font-mono-tech opacity-70 truncate">Ping ${escapeHtml(d.ping || '-')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateRadarTabDomAndMapOnly() {
+            if (!appState.currentUser || appState.activeTab !== 'radar') return;
+            const me = getMe();
+            const partner = getPartner();
+            if (!me || !partner) return;
+            const c = calculateCentroidData();
+            const isPairOnline = Boolean(isRealTrackServerOnline && me.device?.online && partner.device?.online);
+
+            const mapContainer = document.getElementById('realtrack-map');
+            if (!leafletMap && mapContainer) {
+                initLeafletRadarMap();
+            } else {
+                updateLiveMapMarkers();
+            }
+
+            const headerNameEl = document.getElementById('radar-header-name');
+            if (headerNameEl) headerNameEl.textContent = me.displayName;
+
+            const headerSubEl = document.getElementById('radar-header-subtitle');
+            if (headerSubEl) {
+                headerSubEl.textContent = `${me.device.building || 'Lokasi Aktif'} • ${me.device.street || 'Menunggu GPS'}`;
+            }
+
+            const gpsDescEl = document.getElementById('radar-gps-desc');
+            if (gpsDescEl) {
+                gpsDescEl.textContent = me.device?.locationSharing
+                    ? 'Lokasi GPS sedang dibagikan dan dicatat ke Firebase.'
+                    : 'Berikan izin GPS untuk mengirim lokasi perangkat ke Firebase.';
+            }
+
+            const gpsStateEl = document.getElementById('radar-gps-state');
+            if (gpsStateEl) {
+                gpsStateEl.className = `text-[9px] mt-1 ${me.device?.locationSharing ? 'text-emerald-300' : 'text-amber-300'}`;
+                const updatedStr = me.device?.locationUpdatedAt
+                    ? ' • ' + new Date(me.device.locationUpdatedAt).toLocaleTimeString('id-ID')
+                    : '';
+                gpsStateEl.textContent = `${me.device?.locationSharing ? '● BERBAGI LOKASI AKTIF' : '● LOKASI BELUM AKTIF'}${updatedStr}`;
+            }
+
+            const gpsBtnEl = document.getElementById('radar-gps-btn');
+            if (gpsBtnEl) {
+                gpsBtnEl.className = `shrink-0 px-3 py-2 rounded-xl ${me.device?.locationSharing ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'rgb-btn-gradient text-white'} text-[10px] font-extrabold`;
+                gpsBtnEl.textContent = me.device?.locationSharing
+                    ? 'Jeda Lokasi'
+                    : (me.permissions?.location === 'granted' ? 'Aktifkan GPS' : 'Izinkan GPS');
+            }
+
+            const pairDistEl = document.getElementById('radar-pair-dist');
+            if (pairDistEl) {
+                pairDistEl.innerHTML = `${escapeHtml(String(c.pairDistKm))}${c.hasBothLocations ? ' km' : ' • menunggu GPS'} <span class="text-[10px] font-sans font-semibold opacity-70">• Titik tengah: ${escapeHtml(c.nearestPlace.name)}</span>`;
+            }
+
+            const pairStatusEl = document.getElementById('radar-pair-status');
+            if (pairStatusEl) {
+                pairStatusEl.className = `px-2.5 py-1 rounded-full text-[9.5px] font-extrabold shrink-0 ${isPairOnline ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/20 text-rose-300 border border-rose-400/30'}`;
+                pairStatusEl.textContent = isPairOnline ? 'Online' : 'Offline';
+            }
+
+            const serverStatusEl = document.getElementById('radar-server-status');
+            if (serverStatusEl) {
+                serverStatusEl.className = `px-2 py-0.5 rounded-full text-[9px] font-extrabold ${isRealTrackServerOnline ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}`;
+                serverStatusEl.textContent = isRealTrackServerOnline ? 'Online' : 'Offline';
+            }
+
+            const focusMeBtn = document.getElementById('radar-focus-me-btn');
+            if (focusMeBtn) {
+                focusMeBtn.setAttribute('onclick', `focusMapOn(${me.device.lat}, ${me.device.lng}, 16)`);
+                focusMeBtn.textContent = `📍 ${me.displayName}`;
+            }
+
+            const focusPartnerBtn = document.getElementById('radar-focus-partner-btn');
+            if (focusPartnerBtn) {
+                focusPartnerBtn.setAttribute('onclick', `focusMapOn(${partner.device.lat}, ${partner.device.lng}, 16)`);
+                focusPartnerBtn.textContent = `💜 ${partner.displayName}`;
+            }
+
+            const locationsListEl = document.getElementById('radar-locations-list');
+            if (locationsListEl) {
+                locationsListEl.innerHTML = buildRadarLocationsHtml(me, partner);
+            }
+
+            const trailsListEl = document.getElementById('radar-trails-list');
+            if (trailsListEl) {
+                trailsListEl.innerHTML = buildRadarTrailsHtml(me, partner);
+            }
+
+            const devicesListEl = document.getElementById('radar-devices-list');
+            if (devicesListEl) {
+                devicesListEl.innerHTML = buildRadarDevicesHtml(me, partner);
             }
         }
 
         function scheduleSafeRadarRefresh(forceRender = false) {
-            updateLiveMapMarkers();
-            if (forceRender && appState.currentUser && appState.activeTab === 'radar') {
-                if (radarRenderDebounceTimer) clearTimeout(radarRenderDebounceTimer);
-                radarRenderDebounceTimer = setTimeout(() => {
+            if (!appState.currentUser || appState.activeTab !== 'radar') return;
+            if (radarRenderDebounceTimer) clearTimeout(radarRenderDebounceTimer);
+            radarRenderDebounceTimer = setTimeout(() => {
+                if (!appState.currentUser || appState.activeTab !== 'radar') return;
+                if (forceRender && !document.getElementById('realtrack-map')) {
                     renderApp();
-                }, 250);
-            }
+                } else {
+                    updateRadarTabDomAndMapOnly();
+                }
+            }, 80);
         }
 
         function formatFullAddressLine(dev) {
@@ -2200,11 +2463,20 @@
             if (boundRealTrackFirebaseUserId && rtdb) {
                 try {
                     const [prevMe, prevPartner] = boundRealTrackFirebaseUserId.split('_');
-                    if (prevMe) rtdb.ref(`realtrack/users/${prevMe}`).off();
-                    if (prevPartner) rtdb.ref(`realtrack/users/${prevPartner}`).off();
+                    if (prevMe) {
+                        rtdb.ref(`realtrack/users/${prevMe}`).off();
+                        rtdb.ref(`users/${prevMe}/settings`).off();
+                    }
+                    if (prevPartner) {
+                        rtdb.ref(`realtrack/users/${prevPartner}`).off();
+                        rtdb.ref(`users/${prevPartner}/settings`).off();
+                    }
+                    rtdb.ref('shared/settings/theme').off();
+                    rtdb.ref('chats/wandaka/wallpaper').off();
                 } catch (_) {}
             }
             boundRealTrackFirebaseUserId = null;
+            boundPartnerLocationUserId = null;
         }
 
         let _streetCache = {};
@@ -2296,42 +2568,63 @@
             syncUserDeviceAndLocationToFirebase(userId);
         }
 
-        function startRealTrackLiveTracking() {
+        function attachPartnerLocationListener(myId) {
             const dbRef = initFirebaseRealtimeEngine();
+            if (!dbRef || !myId) return;
+            const partnerId = myId === 'harsifan' ? 'murasaki' : 'harsifan';
+            const key = `${myId}_${partnerId}`;
+            if (boundPartnerLocationUserId === key) return;
+
+            if (boundPartnerLocationUserId) {
+                try {
+                    const [, prevPartner] = boundPartnerLocationUserId.split('_');
+                    if (prevPartner) dbRef.ref(`realtrack/users/${prevPartner}`).off();
+                } catch (_) {}
+            }
+            boundPartnerLocationUserId = key;
+
+            dbRef.ref(`realtrack/users/${partnerId}`).on('value', (snap) => {
+                const val = snap.val();
+                if (!val || !ACCOUNTS[partnerId]?.device) return;
+                const partnerDevice = ACCOUNTS[partnerId].device;
+                partnerDevice.lat = typeof val.lat === 'number' ? val.lat : null;
+                partnerDevice.lng = typeof val.lng === 'number' ? val.lng : null;
+                partnerDevice.speed = val.speed || partnerDevice.speed;
+                partnerDevice.speedKmh = val.speedKmh ?? partnerDevice.speedKmh;
+                partnerDevice.online = Boolean(val.online);
+                partnerDevice.battery = val.battery ?? partnerDevice.battery;
+                partnerDevice.charging = Boolean(val.charging);
+                partnerDevice.network = val.network || partnerDevice.network;
+                partnerDevice.ping = val.ping || partnerDevice.ping;
+                partnerDevice.street = val.street || partnerDevice.street;
+                partnerDevice.building = val.building || partnerDevice.building;
+                partnerDevice.kecamatan = val.kecamatan || partnerDevice.kecamatan;
+                partnerDevice.kabupaten = val.kabupaten || partnerDevice.kabupaten;
+                partnerDevice.province = val.province || partnerDevice.province;
+                partnerDevice.postalCode = val.postalCode || partnerDevice.postalCode;
+                partnerDevice.movementState = val.movementState || partnerDevice.movementState;
+                partnerDevice.travelLocation = val.travelLocation || partnerDevice.travelLocation;
+                partnerDevice.stopLocation = val.stopLocation || partnerDevice.stopLocation;
+                partnerDevice.locationSharing = Boolean(val.locationSharing);
+                partnerDevice.locationSource = val.locationSource || partnerDevice.locationSource;
+                partnerDevice.locationUpdatedAt = val.locationUpdatedAt || null;
+                if (Array.isArray(val.trail)) partnerDevice.trail = val.trail;
+
+                if (appState.currentUser === myId && appState.activeTab === 'radar') {
+                    updateRadarTabDomAndMapOnly();
+                }
+            });
+        }
+
+        function startRealTrackLiveTracking() {
             const myId = appState.currentUser;
             if (!myId) return;
-            const partnerId = myId === 'harsifan' ? 'murasaki' : 'harsifan';
-            syncLiveRealDeviceToFirebase(myId);
-
-            if (dbRef) {
-                dbRef.ref(`realtrack/users/${partnerId}`).off();
-                dbRef.ref(`realtrack/users/${partnerId}`).on('value', (snap) => {
-                    const val = snap.val();
-                    if (!val || !ACCOUNTS[partnerId]?.device) return;
-                    const partnerDevice = ACCOUNTS[partnerId].device;
-                    partnerDevice.lat = typeof val.lat === 'number' ? val.lat : null;
-                    partnerDevice.lng = typeof val.lng === 'number' ? val.lng : null;
-                    partnerDevice.speed = val.speed || partnerDevice.speed;
-                    partnerDevice.online = Boolean(val.online);
-                    partnerDevice.battery = val.battery ?? partnerDevice.battery;
-                    partnerDevice.charging = Boolean(val.charging);
-                    partnerDevice.network = val.network || partnerDevice.network;
-                    partnerDevice.ping = val.ping || partnerDevice.ping;
-                    partnerDevice.street = val.street || partnerDevice.street;
-                    partnerDevice.building = val.building || partnerDevice.building;
-                    partnerDevice.kecamatan = val.kecamatan || partnerDevice.kecamatan;
-                    partnerDevice.kabupaten = val.kabupaten || partnerDevice.kabupaten;
-                    partnerDevice.province = val.province || partnerDevice.province;
-                    partnerDevice.postalCode = val.postalCode || partnerDevice.postalCode;
-                    partnerDevice.movementState = val.movementState || partnerDevice.movementState;
-                    partnerDevice.travelLocation = val.travelLocation || partnerDevice.travelLocation;
-                    partnerDevice.stopLocation = val.stopLocation || partnerDevice.stopLocation;
-                    partnerDevice.locationSharing = Boolean(val.locationSharing);
-                    partnerDevice.locationUpdatedAt = val.locationUpdatedAt || null;
-                    if (Array.isArray(val.trail)) partnerDevice.trail = val.trail;
-                    updateLiveMapMarkers();
-                });
-            }
+            syncLiveRealDeviceToFirebase(myId).then(() => {
+                if (appState.currentUser === myId && appState.activeTab === 'radar') {
+                    updateRadarTabDomAndMapOnly();
+                }
+            });
+            attachPartnerLocationListener(myId);
 
             if (ACCOUNTS[myId]?.permissions?.location === 'granted') {
                 startRealTrackLocationWatch();
@@ -2351,9 +2644,11 @@
             stopRealTrackFirebaseSync();
             boundRealTrackFirebaseUserId = syncKey;
 
+            attachPartnerLocationListener(myId);
+
             syncLiveRealDeviceToFirebase(myId).then(() => {
                 if (appState.currentUser === myId && appState.activeTab === 'radar') {
-                    scheduleSafeRadarRefresh();
+                    updateRadarTabDomAndMapOnly();
                 }
             });
 
@@ -2392,7 +2687,7 @@
                         appState.theme = remoteTheme;
                         document.body.className = remoteTheme;
                         saveSessionLocal();
-                        if (appState.currentUser) renderApp();
+                        if (appState.currentUser && appState.activeTab !== 'radar') renderApp();
                     }
                 });
                 dbRef.ref('chats/wandaka/wallpaper').on('value', snap => {
@@ -2428,8 +2723,6 @@
             if (!mapEl || typeof L === 'undefined') return;
 
             destroyLeafletMap();
-            const me = getMe();
-            const partner = getPartner();
             const centroid = calculateCentroidData();
 
             try {
@@ -2448,63 +2741,15 @@
                     attribution: '© OpenStreetMap'
                 }).addTo(leafletMap);
 
-                const meIcon = L.divIcon({
-                    className: 'custom-avatar-pin',
-                    html: `<img data-profile-avatar="${me.id}" src="${me.avatar}" class="w-full h-full object-cover" alt="${me.displayName}">`,
-                    iconSize: [38, 38],
-                    iconAnchor: [19, 19]
+                leafletMap.on('moveend zoomend', () => {
+                    if (!leafletMap) return;
+                    try {
+                        const c = leafletMap.getCenter();
+                        savedRadarMapView = { center: [c.lat, c.lng], zoom: leafletMap.getZoom() };
+                    } catch (_) {}
                 });
 
-                const partnerIcon = L.divIcon({
-                    className: 'custom-avatar-pin partner',
-                    html: `<img data-profile-avatar="${partner.id}" src="${partner.avatar}" class="w-full h-full object-cover" alt="${partner.displayName}">`,
-                    iconSize: [38, 38],
-                    iconAnchor: [19, 19]
-                });
-
-                const centroidIcon = L.divIcon({
-                    className: 'centroid-pin',
-                    html: '',
-                    iconSize: [24, 24],
-                    iconAnchor: [12, 12]
-                });
-
-                if (Number.isFinite(me.device.lat) && Number.isFinite(me.device.lng)) {
-                    const m1 = L.marker([me.device.lat, me.device.lng], { icon: meIcon })
-                        .addTo(leafletMap)
-                        .bindPopup(`<b>${escapeHtml(me.displayName)}</b><br>${escapeHtml(formatFullAddressLine(me.device))}`);
-                    mapMarkers.push(m1);
-                }
-
-                if (Number.isFinite(partner.device.lat) && Number.isFinite(partner.device.lng)) {
-                    const m2 = L.marker([partner.device.lat, partner.device.lng], { icon: partnerIcon })
-                        .addTo(leafletMap)
-                        .bindPopup(`<b>${escapeHtml(partner.displayName)}</b><br>${escapeHtml(formatFullAddressLine(partner.device))}`);
-                    mapMarkers.push(m2);
-                }
-
-                if (Number.isFinite(me.device.lat) && Number.isFinite(partner.device.lat)) {
-                    const mMid = L.marker([centroid.lat, centroid.lng], { icon: centroidIcon })
-                        .addTo(leafletMap)
-                        .bindPopup(`<b>Total Jarak 2 User: ${centroid.pairDistKm} km</b><br>Terdekat: ${escapeHtml(centroid.nearestPlace.name)}`);
-                    const line = L.polyline(
-                        [[me.device.lat, me.device.lng], [partner.device.lat, partner.device.lng]],
-                        { color: '#22d3ee', weight: 2.5, dashArray: '6, 6', opacity: 0.85 }
-                    ).addTo(leafletMap);
-                    mapMarkers.push(mMid);
-                    mapPolylines.push(line);
-                }
-
-                const drawUserTrail = (account, colorHex) => {
-                    const trail = Array.isArray(account.device?.trail) ? account.device.trail : [];
-                    if (trail.length < 2) return;
-                    const latLngs = trail.map(pt => [pt.lat, pt.lng]);
-                    const trailLine = L.polyline(latLngs, { color: colorHex, weight: 3, opacity: 0.78 }).addTo(leafletMap);
-                    mapPolylines.push(trailLine);
-                };
-
-                drawUserTrail(me, '#06b6d4');
-                drawUserTrail(partner, '#ec4899');
+                updateLiveMapMarkers();
 
                 setTimeout(() => {
                     if (leafletMap) leafletMap.invalidateSize();
@@ -2539,8 +2784,6 @@
             const partner = getPartner();
             const c = calculateCentroidData();
             const isPairOnline = Boolean(isRealTrackServerOnline && me.device?.online && partner.device?.online);
-            const meTrail = Array.isArray(me.device?.trail) ? me.device.trail : [];
-            const partnerTrail = Array.isArray(partner.device?.trail) ? partner.device.trail : [];
 
             return `
             <div id="realtrack-scroll-container" class="flex-1 overflow-y-auto no-scrollbar fade-in pb-4">
@@ -2549,10 +2792,10 @@
                         <img data-profile-avatar="${me.id}" src="${me.avatar}" onclick="openProfileMenu('${me.id}')" role="button" title="Kelola foto profil" alt="${me.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ring-cyan-400 shrink-0 cursor-pointer shadow-lg">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                                <h1 class="text-base sm:text-lg font-extrabold truncate">${escapeHtml(me.displayName)}</h1>
+                                <h1 id="radar-header-name" class="text-base sm:text-lg font-extrabold truncate">${escapeHtml(me.displayName)}</h1>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 shrink-0">RealTrack</span>
                             </div>
-                            <p class="text-xs text-cyan-300 truncate mt-0.5">${escapeHtml(me.device.building || 'Lokasi Aktif')} • ${escapeHtml(me.device.street || 'Menunggu GPS')}</p>
+                            <p id="radar-header-subtitle" class="text-xs text-cyan-300 truncate mt-0.5">${escapeHtml(me.device.building || 'Lokasi Aktif')} • ${escapeHtml(me.device.street || 'Menunggu GPS')}</p>
                         </div>
                     </div>
                     <button type="button" onclick="cycleCenterBetweenPartnerAndUser()" title="Fokus Peta" class="w-11 h-11 rounded-2xl card-surface text-cyan-300 flex items-center justify-center shrink-0 active:scale-95 transition">
@@ -2562,16 +2805,16 @@
 
                 <div class="p-4 space-y-3.5">
                     <!-- Live Location Perangkat -->
-                    <section class="card-surface rgb-border-glow rounded-2xl p-3 flex items-center justify-between gap-3">
+                    <section id="radar-gps-card" class="card-surface rgb-border-glow rounded-2xl p-3 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 text-xs font-extrabold">
                                 <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i>
                                 <span>Live Location Perangkat</span>
                             </div>
-                            <p class="text-[10px] opacity-70 mt-1">${me.device?.locationSharing ? 'Lokasi GPS sedang dibagikan dan dicatat ke Firebase.' : 'Berikan izin GPS untuk mengirim lokasi perangkat ke Firebase.'}</p>
-                            <p class="text-[9px] mt-1 ${me.device?.locationSharing ? 'text-emerald-300' : 'text-amber-300'}">${me.device?.locationSharing ? '● BERBAGI LOKASI AKTIF' : '● LOKASI BELUM AKTIF'}${me.device?.locationUpdatedAt ? ' • ' + escapeHtml(new Date(me.device.locationUpdatedAt).toLocaleTimeString('id-ID')) : ''}</p>
+                            <p id="radar-gps-desc" class="text-[10px] opacity-70 mt-1">${me.device?.locationSharing ? 'Lokasi GPS sedang dibagikan dan dicatat ke Firebase.' : 'Berikan izin GPS untuk mengirim lokasi perangkat ke Firebase.'}</p>
+                            <p id="radar-gps-state" class="text-[9px] mt-1 ${me.device?.locationSharing ? 'text-emerald-300' : 'text-amber-300'}">${me.device?.locationSharing ? '● BERBAGI LOKASI AKTIF' : '● LOKASI BELUM AKTIF'}${me.device?.locationUpdatedAt ? ' • ' + escapeHtml(new Date(me.device.locationUpdatedAt).toLocaleTimeString('id-ID')) : ''}</p>
                         </div>
-                        <button type="button" onclick="toggleRealTrackLocationSharing()" class="shrink-0 px-3 py-2 rounded-xl ${me.device?.locationSharing ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'rgb-btn-gradient text-white'} text-[10px] font-extrabold">
+                        <button id="radar-gps-btn" type="button" onclick="toggleRealTrackLocationSharing()" class="shrink-0 px-3 py-2 rounded-xl ${me.device?.locationSharing ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'rgb-btn-gradient text-white'} text-[10px] font-extrabold">
                             ${me.device?.locationSharing ? 'Jeda Lokasi' : (me.permissions?.location === 'granted' ? 'Aktifkan GPS' : 'Izinkan GPS')}
                         </button>
                     </section>
@@ -2580,9 +2823,9 @@
                     <div class="card-surface rgb-border-glow rounded-3xl p-3 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="text-[9.5px] uppercase font-bold text-cyan-300 tracking-wider">Jarak Pasangan</div>
-                            <div class="text-base font-extrabold font-mono-tech text-white">${c.pairDistKm}${c.hasBothLocations ? ' km' : ' • menunggu GPS'} <span class="text-[10px] font-sans font-semibold opacity-70">• Titik tengah: ${escapeHtml(c.nearestPlace.name)}</span></div>
+                            <div id="radar-pair-dist" class="text-base font-extrabold font-mono-tech text-white">${c.pairDistKm}${c.hasBothLocations ? ' km' : ' • menunggu GPS'} <span class="text-[10px] font-sans font-semibold opacity-70">• Titik tengah: ${escapeHtml(c.nearestPlace.name)}</span></div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold shrink-0 ${isPairOnline ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/20 text-rose-300 border border-rose-400/30'}">
+                        <span id="radar-pair-status" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold shrink-0 ${isPairOnline ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/20 text-rose-300 border border-rose-400/30'}">
                             ${isPairOnline ? 'Online' : 'Offline'}
                         </span>
                     </div>
@@ -2594,10 +2837,10 @@
                             <i data-lucide="crosshair" class="w-4 h-4"></i>
                         </button>
                         <div class="p-2 bg-slate-950/85 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                            <button type="button" onclick="focusMapOn(${me.device.lat}, ${me.device.lng}, 16)" class="px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-300 text-[10px] font-bold shrink-0">
+                            <button id="radar-focus-me-btn" type="button" onclick="focusMapOn(${me.device.lat}, ${me.device.lng}, 16)" class="px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-300 text-[10px] font-bold shrink-0">
                                 📍 ${escapeHtml(me.displayName)}
                             </button>
-                            <button type="button" onclick="focusMapOn(${partner.device.lat}, ${partner.device.lng}, 16)" class="px-2.5 py-1 rounded-xl bg-pink-500/20 text-pink-300 text-[10px] font-bold shrink-0">
+                            <button id="radar-focus-partner-btn" type="button" onclick="focusMapOn(${partner.device.lat}, ${partner.device.lng}, 16)" class="px-2.5 py-1 rounded-xl bg-pink-500/20 text-pink-300 text-[10px] font-bold shrink-0">
                                 💜 ${escapeHtml(partner.displayName)}
                             </button>
                         </div>
@@ -2610,33 +2853,12 @@
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5 text-cyan-400"></i>
                                 <span>Lokasi Bepergian, Berhenti & Alamat Lengkap</span>
                             </h2>
-                            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold ${isRealTrackServerOnline ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${isRealTrackServerOnline ? 'Online' : 'Offline'}</span>
+                            <span id="radar-server-status" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold ${isRealTrackServerOnline ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${isRealTrackServerOnline ? 'Online' : 'Offline'}</span>
                         </div>
 
-                        ${[me, partner].map(acc => {
-                            const d = acc.device;
-                            const isMoving = d.movementState === 'moving';
-                            return `
-                                <div class="input-surface rounded-2xl p-3 space-y-1.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="flex items-center gap-2 min-w-0">
-                                            <img data-profile-avatar="${acc.id}" src="${acc.avatar}" alt="${acc.displayName}" class="w-7 h-7 rounded-full object-cover shrink-0">
-                                            <span class="text-xs font-extrabold truncate">${escapeHtml(acc.displayName)}</span>
-                                            <span class="px-1.5 py-0.5 rounded-full text-[8.5px] font-extrabold ${isMoving ? 'bg-cyan-500/20 text-cyan-300' : 'bg-amber-500/20 text-amber-300'}">
-                                                ${isMoving ? 'SEDANG BEPERGIAN' : 'BERHENTI'}
-                                            </span>
-                                        </div>
-                                        <span class="font-mono-tech text-[10px] text-cyan-300">${escapeHtml(d.speed)}</span>
-                                    </div>
-                                    <div class="text-[10px] leading-relaxed opacity-85">
-                                        <div><strong class="text-cyan-300">Gedung & Jalan:</strong> ${escapeHtml(d.building || '-')} • ${escapeHtml(d.street || '-')}</div>
-                                        <div><strong class="text-purple-300">Wilayah & Kode Pos:</strong> Kec. ${escapeHtml(d.kecamatan || '-')}, Kab/Kota ${escapeHtml(d.kabupaten || d.city || '-')}, Prov. ${escapeHtml(d.province || '-')} • Kode Pos ${escapeHtml(d.postalCode || '-')}</div>
-                                        <div><strong class="text-emerald-300">Lokasi Bepergian:</strong> ${escapeHtml(d.travelLocation || d.movementDetail || '-')}</div>
-                                        <div><strong class="text-amber-300">Lokasi Berhenti:</strong> ${escapeHtml(d.stopLocation || d.street || '-')}</div>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
+                        <div id="radar-locations-list" class="space-y-3">
+                            ${buildRadarLocationsHtml(me, partner)}
+                        </div>
                     </div>
 
                     <!-- Jejak Lokasi -->
@@ -2645,19 +2867,8 @@
                             <i data-lucide="route" class="w-3.5 h-3.5 text-pink-400"></i>
                             <span>Jejak Lokasi</span>
                         </h3>
-                        <div class="space-y-1.5 max-h-36 overflow-y-auto no-scrollbar">
-                            ${[...meTrail.map(pt => ({ ...pt, userName: me.displayName })), ...partnerTrail.map(pt => ({ ...pt, userName: partner.displayName }))]
-                                .slice(-6)
-                                .reverse()
-                                .map(pt => `
-                                    <div class="input-surface rounded-xl px-2.5 py-1.5 text-[10px] flex items-center justify-between gap-2">
-                                        <div class="min-w-0 truncate">
-                                            <span class="font-extrabold text-cyan-300">${escapeHtml(pt.userName)}</span>
-                                            <span class="opacity-80">• ${escapeHtml(pt.building || '')} (${escapeHtml(pt.street || '')})</span>
-                                        </div>
-                                        <span class="font-mono-tech text-[9px] opacity-65 shrink-0">${escapeHtml(pt.time || '')}</span>
-                                    </div>
-                                `).join('')}
+                        <div id="radar-trails-list" class="space-y-1.5 max-h-36 overflow-y-auto no-scrollbar">
+                            ${buildRadarTrailsHtml(me, partner)}
                         </div>
                     </div>
 
@@ -2667,23 +2878,8 @@
                             <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i>
                             <span>Informasi Perangkat</span>
                         </h3>
-                        <div class="grid grid-cols-2 gap-2">
-                            ${[me, partner].map(acc => {
-                                const d = acc.device;
-                                const isDevOnline = Boolean(d.online);
-                                return `
-                                    <div class="input-surface rounded-2xl p-2.5 space-y-1 text-[10px]">
-                                        <div class="flex items-center justify-between gap-1">
-                                            <span class="font-extrabold truncate">${escapeHtml(acc.displayName)}</span>
-                                            <span class="px-1.5 py-0.5 rounded-full text-[8px] font-extrabold shrink-0 ${isDevOnline ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${isDevOnline ? 'Online' : 'Offline'}</span>
-                                        </div>
-                                        <div class="font-bold text-cyan-300 truncate">${escapeHtml(d.customName || d.model)} • ${escapeHtml(d.os)}</div>
-                                        <div class="opacity-70 truncate">GPS: ${escapeHtml(d.locationSource || 'Belum diizinkan')}</div>
-                                        <div class="opacity-85 truncate">🔋 ${d.battery ?? '-'}% ${d.charging ? 'Charging' : ''} • ${escapeHtml(d.network || '-')}</div>
-                                        <div class="font-mono-tech opacity-70 truncate">Ping ${escapeHtml(d.ping || '-')}</div>
-                                    </div>
-                                `;
-                            }).join('')}
+                        <div id="radar-devices-list" class="grid grid-cols-2 gap-2">
+                            ${buildRadarDevicesHtml(me, partner)}
                         </div>
                     </div>
                 </div>
@@ -4599,452 +4795,318 @@
                 date: 'Baru saja'
             });
             renderApp();
-            showToast('Catatan cinta ditambahkan!', 'heart');
+            showToast('Catatan cinta ditempel ke papan', 'heart');
         }
 
-        async function refreshBrowserPermissionStates() {
-            const me = getMe();
-            if (!me) return;
-            const checks = { location: 'geolocation', microphone: 'microphone', camera: 'camera', notifications: 'notifications' };
-            me.permissions = me.permissions || {};
-            for (const [key, name] of Object.entries(checks)) {
-                try {
-                    if (navigator.permissions?.query) {
-                        const status = await navigator.permissions.query({ name });
-                        me.permissions[key] = status.state;
-                    } else if (!['granted', 'denied', 'prompt'].includes(me.permissions[key])) {
-                        me.permissions[key] = 'prompt';
-                    }
-                } catch (_) {
-                    if (!['granted', 'denied', 'prompt'].includes(me.permissions[key])) me.permissions[key] = 'unknown';
-                }
-            }
-        }
-
-        function syncUserSettingsToFirebase() {
-            const db = initFirebaseRealtimeEngine();
-            const uid = appState.currentUser;
-            if (!db || !uid) return;
-            db.ref(`users/${uid}/settings`).update({
-                language: appState.language,
-                permissions: getMe().permissions || {},
-                fontScale: appState.fontScale,
-                iconScale: appState.iconScale,
-                navButtonScale: appState.navButtonScale,
-                theme: appState.theme,
-                updatedAt: firebase.database.ServerValue.TIMESTAMP
-            }).catch(() => {});
-        }
-
-        async function setUserLanguage(language) {
-            appState.language = language;
-            syncUserSettingsToFirebase();
-            showToast('Bahasa disinkronkan: ' + language, 'globe');
-        }
-
-        async function requestDevicePermission(key) {
-            const me = getMe();
-            try {
-                if (key === 'location') {
-                    if (!navigator.geolocation) throw new Error('Browser tidak mendukung GPS');
-                    await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
-                        enableHighAccuracy: true, timeout: 15000, maximumAge: 0
-                    }));
-                    me.permissions.location = 'granted';
-                    me.device.locationSharing = true;
-                    me.device.locationSharingUpdatedAt = Date.now();
-                    me.device.locationSource = 'GPS perangkat aktif';
-                    if (realTrackGeoWatchId === null) startRealTrackLocationWatch();
-                } else if (key === 'microphone' || key === 'camera') {
-                    const stream = await navigator.mediaDevices.getUserMedia({ audio: key === 'microphone', video: key === 'camera' });
-                    stream.getTracks().forEach(track => track.stop());
-                    me.permissions[key] = 'granted';
-                } else if (key === 'notifications') {
-                    me.permissions.notifications = await Notification.requestPermission();
-                }
-                await refreshBrowserPermissionStates();
-                syncUserSettingsToFirebase();
-                renderApp();
-                showToast('Status izin ' + key + ': ' + (me.permissions[key] || 'unknown'), 'shield-check');
-            } catch (_) {
-                await refreshBrowserPermissionStates();
-                syncUserSettingsToFirebase();
-                renderApp();
-                showToast('Izin perangkat gagal diberikan', 'alert-circle');
-            }
-        }
-
-        function startRealTrackLocationWatch() {
-            const uid = appState.currentUser;
-            const db = initFirebaseRealtimeEngine();
-            if (!navigator.geolocation || realTrackGeoWatchId !== null || !uid) return;
-            const me = ACCOUNTS[uid];
-            if (!me?.device || me.permissions?.location !== 'granted') return;
-
-            me.device.locationSharing = true;
-            me.device.locationSharingUpdatedAt = Date.now();
-            me.device.locationSource = 'GPS perangkat aktif';
-            syncUserDeviceAndLocationToFirebase(uid);
-            if (db) {
-                db.ref(`realtrack/users/${uid}/locationSharing`).onDisconnect().set(false);
-            }
-
-            realTrackGeoWatchId = navigator.geolocation.watchPosition(async (pos) => {
-                const currentUid = appState.currentUser;
-                const dev = ACCOUNTS[currentUid]?.device;
-                if (!currentUid || !dev || currentUid !== uid) return;
-                const lat = Number(pos.coords.latitude.toFixed(6));
-                const lng = Number(pos.coords.longitude.toFixed(6));
-                const speedKmh = pos.coords.speed != null ? Math.max(0, Math.round(pos.coords.speed * 3.6)) : 0;
-                dev.lat = lat;
-                dev.lng = lng;
-                dev.speedKmh = speedKmh;
-                dev.speed = `${speedKmh} km/j`;
-                dev.gpsAccuracyMeters = Number(pos.coords.accuracy || 0);
-                dev.gpsAccuracy = `±${Math.round(dev.gpsAccuracyMeters)} m`;
-                dev.locationSource = 'GPS perangkat aktif';
-                dev.locationSharing = true;
-                dev.locationUpdatedAt = Date.now();
-                dev.online = Boolean(navigator.onLine && isRealTrackServerOnline);
-                appendTrailPointForUser(currentUid, lat, lng, speedKmh);
-
-                const street = await getStreetName(lat, lng);
-                if (street && appState.currentUser === currentUid) dev.street = street;
-                await syncLiveRealDeviceToFirebase(currentUid);
-                if (appState.activeTab === 'radar') scheduleSafeRadarRefresh(true);
-            }, () => {
-                if (realTrackGeoWatchId !== null) {
-                    try { navigator.geolocation.clearWatch(realTrackGeoWatchId); } catch (_) {}
-                    realTrackGeoWatchId = null;
-                }
-            }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
-        }
-
-        async function toggleRealTrackLocationSharing() {
-            const me = getMe();
-            if (!me?.device) return;
-            if (realTrackGeoWatchId !== null && me.device.locationSharing) {
-                try { navigator.geolocation.clearWatch(realTrackGeoWatchId); } catch (_) {}
-                realTrackGeoWatchId = null;
-                me.device.locationSharing = false;
-                me.device.locationSource = 'Berbagi lokasi dijeda';
-                syncUserDeviceAndLocationToFirebase(me.id);
-                showToast('Berbagi lokasi langsung dijeda', 'pause-circle');
-                renderApp();
-                return;
-            }
-            await requestDevicePermission('location');
-        }
-
-        function renderSettingsDrawerModal() {
+        function renderSettingsModalOverlay() {
             if (!appState.settingsModalOpen) return '';
             const me = getMe();
             const sec = appState.activeSettingsSection || 'menu';
-            const wp = normalizeChatWallpaper(appState.chatWallpaper);
-
-            const fontPresets = [
-                { label: 'Kecil', scale: 0.85 },
-                { label: 'Normal', scale: 1.0 },
-                { label: 'Besar', scale: 1.15 },
-                { label: 'Ekstra', scale: 1.3 }
-            ];
-
-            const iconPresets = [
-                { label: 'Kecil', scale: 0.85 },
-                { label: 'Normal', scale: 1.0 },
-                { label: 'Besar', scale: 1.15 },
-                { label: 'Ekstra', scale: 1.3 }
-            ];
-
-            const navPresets = [
-                { label: 'Ringkas', scale: 0.85 },
-                { label: 'Standar', scale: 1.0 },
-                { label: 'Besar', scale: 1.2 },
-                { label: 'Jumbo', scale: 1.35 }
-            ];
+            const fontPct = Math.round(appState.fontScale * 100);
+            const iconPct = Math.round(appState.iconScale * 100);
+            const navPct = Math.round(appState.navButtonScale * 100);
 
             const sectionTitles = {
-                menu: 'Pusat Pengaturan',
-                font_icon: 'Size Icon & Font',
-                nav_size: 'Size Tombol Halaman',
-                color_mode: 'Mode Warna (20 Tema)',
-                chat_wallpaper: 'Wallpaper Chat',
-                security: 'Sandi & Keamanan'
+                menu: { title: 'Pengaturan Aplikasi', sub: 'Pilih kategori pengaturan di bawah' },
+                font_icon: { title: 'Ukuran Font & Ikon', sub: 'Atur bebas pakai penggeser atau tombol cepat' },
+                nav_size: { title: 'Ukuran Tombol Halaman', sub: 'Sesuaikan tinggi & ukuran ikon tombol navigasi bawah' },
+                color_mode: { title: 'Mode Warna (20 Tema)', sub: 'Tersinkronisasi otomatis ke server untuk pasangan' },
+                chat_wallpaper: { title: 'Wallpaper Latar Belakang Chat', sub: 'Pilih tema ruang obrolan atau unggah foto sendiri' },
+                security: { title: 'Keamanan & Kredensial', sub: 'Ubah username & password permanen di server' }
             };
+            const headerMeta = sectionTitles[sec] || sectionTitles.menu;
+
+            let bodyContentHtml = '';
+
+            if (sec === 'menu') {
+                bodyContentHtml = `
+                <div class="space-y-2.5">
+                    <button type="button" onclick="selectSettingsSection('font_icon')" class="w-full input-surface hover:border-cyan-400/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="type" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold">Ukuran Font & Ikon</div>
+                                <div class="text-[10px] opacity-65 truncate">Font ${fontPct}% • Ikon ${iconPct}%</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+                    </button>
+
+                    <button type="button" onclick="selectSettingsSection('nav_size')" class="w-full input-surface hover:border-purple-400/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold">Ukuran Tombol Halaman</div>
+                                <div class="text-[10px] opacity-65 truncate">Skala tombol navigasi bawah (${navPct}%)</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+                    </button>
+
+                    <button type="button" onclick="selectSettingsSection('color_mode')" class="w-full input-surface hover:border-pink-400/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="palette" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold">Mode Warna (20 Pilihan Tema)</div>
+                                <div class="text-[10px] opacity-65 truncate">${escapeHtml((COLOR_THEMES_20.find(t => t.id === appState.theme) || COLOR_THEMES_20[0]).name)}</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+                    </button>
+
+                    <button type="button" onclick="selectSettingsSection('chat_wallpaper')" class="w-full input-surface hover:border-indigo-400/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="image" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold">Wallpaper Latar Belakang Chat</div>
+                                <div class="text-[10px] opacity-65 truncate">${appState.chatWallpaper?.presetId === 'custom' && appState.chatWallpaper?.customImageUrl ? 'Foto Kustom Galeri' : escapeHtml((CHAT_WALLPAPER_PRESETS.find(p => p.id === appState.chatWallpaper?.presetId) || CHAT_WALLPAPER_PRESETS[0]).name)}</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+                    </button>
+
+                    <button type="button" onclick="selectSettingsSection('security')" class="w-full input-surface hover:border-emerald-400/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold">Keamanan & Kredensial</div>
+                                <div class="text-[10px] opacity-65 truncate">Ubah username (@${escapeHtml(me.username)}) & password</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+                    </button>
+                </div>
+                `;
+            } else if (sec === 'font_icon') {
+                bodyContentHtml = `
+                <div class="space-y-4">
+                    <!-- Penggeser Ukuran Font Bebas -->
+                    <div class="input-surface rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold flex items-center gap-1.5">
+                                <i data-lucide="type" class="w-4 h-4 text-cyan-300"></i>
+                                <span>Ukuran Font (80% – 135%)</span>
+                            </span>
+                            <span id="slider-font-badge" class="font-mono-tech text-xs font-extrabold text-cyan-300">${fontPct}%</span>
+                        </div>
+                        <input type="range" min="0.80" max="1.35" step="0.01" value="${appState.fontScale}" oninput="handleLiveSliderFont(this.value)" onchange="updateFontScaleSetting(this.value)" class="wandaka-slider">
+                        <div class="grid grid-cols-4 gap-1.5 pt-1">
+                            ${[
+                                { label: 'Kecil', val: 0.9 },
+                                { label: 'Normal', val: 1.0 },
+                                { label: 'Besar', val: 1.12 },
+                                { label: 'Ekstra', val: 1.25 }
+                            ].map(opt => {
+                                const active = Math.abs(appState.fontScale - opt.val) < 0.03;
+                                return `
+                                    <button type="button" onclick="updateFontScaleSetting(${opt.val})" class="py-1.5 rounded-xl text-[10px] font-extrabold transition ${active ? 'rgb-btn-gradient text-white shadow' : 'bg-white/5 hover:bg-white/10'}">
+                                        ${opt.label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Penggeser Ukuran Ikon Bebas -->
+                    <div class="input-surface rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-purple-300"></i>
+                                <span>Ukuran Ikon (75% – 140%)</span>
+                            </span>
+                            <span id="slider-icon-badge" class="font-mono-tech text-xs font-extrabold text-purple-300">${iconPct}%</span>
+                        </div>
+                        <input type="range" min="0.75" max="1.40" step="0.01" value="${appState.iconScale}" oninput="handleLiveSliderIcon(this.value)" onchange="updateIconScaleSetting(this.value)" class="wandaka-slider">
+                        <div class="grid grid-cols-4 gap-1.5 pt-1">
+                            ${[
+                                { label: 'Kecil', val: 0.85 },
+                                { label: 'Normal', val: 1.0 },
+                                { label: 'Besar', val: 1.15 },
+                                { label: 'Ekstra', val: 1.30 }
+                            ].map(opt => {
+                                const active = Math.abs(appState.iconScale - opt.val) < 0.03;
+                                return `
+                                    <button type="button" onclick="updateIconScaleSetting(${opt.val})" class="py-1.5 rounded-xl text-[10px] font-extrabold transition ${active ? 'rgb-btn-gradient text-white shadow' : 'bg-white/5 hover:bg-white/10'}">
+                                        ${opt.label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+                `;
+            } else if (sec === 'nav_size') {
+                bodyContentHtml = `
+                <div class="space-y-4">
+                    <div class="input-surface rounded-2xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold flex items-center gap-1.5">
+                                <i data-lucide="layout-grid" class="w-4 h-4 text-purple-300"></i>
+                                <span>Skala Tombol Navigasi Bawah</span>
+                            </span>
+                            <span id="slider-nav-badge" class="font-mono-tech text-xs font-extrabold text-cyan-300">${navPct}%</span>
+                        </div>
+                        <p class="text-[10.5px] opacity-70">Mengatur tinggi bar navigasi bawah, ukuran ikon tab (RealTrack, Obrolan, Rahul AI, Panggilan, Kita), serta ukuran teks label.</p>
+                        <input type="range" min="0.75" max="1.45" step="0.01" value="${appState.navButtonScale}" oninput="handleLiveSliderNavButton(this.value)" onchange="updateNavButtonScaleSetting(this.value)" class="wandaka-slider">
+                        <div class="grid grid-cols-4 gap-1.5 pt-1">
+                            ${[
+                                { label: 'Ringkas', val: 0.85 },
+                                { label: 'Standar', val: 1.0 },
+                                { label: 'Lega', val: 1.18 },
+                                { label: 'Maksimal', val: 1.35 }
+                            ].map(opt => {
+                                const active = Math.abs(appState.navButtonScale - opt.val) < 0.03;
+                                return `
+                                    <button type="button" onclick="updateNavButtonScaleSetting(${opt.val})" class="py-2 rounded-xl text-[10px] font-extrabold transition ${active ? 'rgb-btn-gradient text-white shadow' : 'bg-white/5 hover:bg-white/10'}">
+                                        ${opt.label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+                `;
+            } else if (sec === 'color_mode') {
+                bodyContentHtml = `
+                <div class="space-y-2.5">
+                    <p class="text-[10.5px] opacity-70">Pilih salah satu dari 20 mode warna. Perubahan langsung disimpan ke server Firebase.</p>
+                    <div class="grid grid-cols-2 gap-2 max-h-[52vh] overflow-y-auto no-scrollbar pr-0.5">
+                        ${COLOR_THEMES_20.map(t => {
+                            const active = appState.theme === t.id;
+                            return `
+                                <button type="button" onclick="setAppTheme('${t.id}')" class="input-surface rounded-2xl p-2.5 text-left transition ${active ? 'border-cyan-400 ring-1 ring-cyan-400/70 bg-white/10' : 'hover:border-white/25'}">
+                                    <div class="w-full h-3.5 rounded-full bg-gradient-to-r ${t.colors} mb-1.5 shadow-inner"></div>
+                                    <div class="text-[11px] font-extrabold truncate flex items-center justify-between gap-1">
+                                        <span class="truncate">${escapeHtml(t.name)}</span>
+                                        ${active ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-cyan-300 shrink-0"></i>' : ''}
+                                    </div>
+                                    <div class="text-[9px] opacity-60 truncate">${escapeHtml(t.desc)}</div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                `;
+            } else if (sec === 'chat_wallpaper') {
+                const wp = normalizeChatWallpaper(appState.chatWallpaper);
+                const opacityPct = Math.round(wp.dimOpacity * 100);
+                bodyContentHtml = `
+                <div class="space-y-3.5">
+                    <div class="input-surface rounded-2xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold">Foto Latar Kustom</span>
+                            <button type="button" onclick="document.getElementById('custom-chat-wallpaper-input').click()" class="px-3 py-1.5 rounded-xl rgb-btn-gradient text-white text-[10px] font-extrabold flex items-center gap-1.5 shadow active:scale-95 transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>Unggah Foto</span>
+                            </button>
+                            <input id="custom-chat-wallpaper-input" type="file" accept="image/*" onchange="handleCustomChatWallpaperUpload(this)" class="hidden">
+                        </div>
+                        ${wp.presetId === 'custom' && wp.customImageUrl ? `
+                            <div class="relative h-24 rounded-xl overflow-hidden border border-cyan-400/50">
+                                <img src="${escapeHtml(wp.customImageUrl)}" alt="Preview Wallpaper" class="w-full h-full object-cover">
+                                <span class="absolute bottom-1.5 left-2 px-2 py-0.5 rounded-md bg-black/70 text-[9px] font-bold text-cyan-300">Wallpaper Kustom Aktif</span>
+                            </div>
+                        ` : '<p class="text-[10px] opacity-65">Pilih preset tema di bawah atau unggah gambar dari perangkatmu.</p>'}
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-extrabold opacity-80">Preset Latar Belakang Chat</div>
+                        <div class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto no-scrollbar pr-0.5">
+                            ${CHAT_WALLPAPER_PRESETS.map(p => {
+                                const active = wp.presetId === p.id;
+                                return `
+                                    <button type="button" onclick="selectChatWallpaperPreset('${p.id}')" class="input-surface rounded-2xl p-2 text-left transition ${active ? 'border-cyan-400 ring-1 ring-cyan-400/70 bg-white/10' : 'hover:border-white/25'}">
+                                        <div class="w-full h-10 rounded-xl mb-1.5 border border-white/10" style="background: ${p.previewCss}; background-size: 16px 16px;"></div>
+                                        <div class="text-[10.5px] font-extrabold truncate flex items-center justify-between gap-1">
+                                            <span class="truncate">${escapeHtml(p.name)}</span>
+                                            ${active ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-cyan-300 shrink-0"></i>' : ''}
+                                        </div>
+                                        <div class="text-[9px] opacity-60 truncate">${escapeHtml(p.desc)}</div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="input-surface rounded-2xl p-3 space-y-3">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-extrabold">Kegelapan Lapisan (Agar Teks Jelas)</span>
+                                <span id="wp-opacity-badge" class="font-mono-tech text-[11px] font-extrabold text-cyan-300">${opacityPct}%</span>
+                            </div>
+                            <input type="range" min="0.15" max="0.90" step="0.01" value="${wp.dimOpacity}" oninput="handleLiveWallpaperOpacity(this.value)" onchange="commitWallpaperOpacity(this.value)" class="wandaka-slider">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-extrabold">Efek Blur Latar Belakang</span>
+                                <span id="wp-blur-badge" class="font-mono-tech text-[11px] font-extrabold text-purple-300">${wp.blurPx}px</span>
+                            </div>
+                            <input type="range" min="0" max="16" step="1" value="${wp.blurPx}" oninput="handleLiveWallpaperBlur(this.value)" onchange="commitWallpaperBlur(this.value)" class="wandaka-slider">
+                        </div>
+                    </div>
+                </div>
+                `;
+            } else if (sec === 'security') {
+                bodyContentHtml = `
+                <form onsubmit="handleUpdateAccountCredentials(event)" class="space-y-3">
+                    <div>
+                        <label for="settings-username-input" class="block text-[10px] font-bold uppercase opacity-65 mb-1">Username Akun (${escapeHtml(me.displayName)})</label>
+                        <input id="settings-username-input" type="text" value="${escapeHtml(me.username || me.id)}" required minlength="3" maxlength="24" placeholder="Username baru" class="input-surface w-full rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label for="settings-password-input" class="block text-[10px] font-bold uppercase opacity-65 mb-1">Password Baru</label>
+                        <input id="settings-password-input" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="input-surface w-full rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label for="settings-password-confirm" class="block text-[10px] font-bold uppercase opacity-65 mb-1">Konfirmasi Password Baru</label>
+                        <input id="settings-password-confirm" type="password" required minlength="6" placeholder="Ulangi password baru" class="input-surface w-full rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-2xl rgb-btn-gradient text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow active:scale-95 transition">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan Perubahan ke Server</span>
+                    </button>
+                </form>
+                `;
+            }
 
             return `
-            <div class="fixed inset-0 z-[100020] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 fade-in" onclick="if(event.target === this) closeSettingsModal()">
-                <div class="card-surface rgb-border-glow w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88dvh] overflow-y-auto no-scrollbar shadow-2xl border-t border-cyan-400/30">
-                    <!-- Header Modal Pengaturan -->
-                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <div class="fixed inset-0 z-[100008] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-5 fade-in" onclick="if(event.target === this) closeSettingsModal()">
+                <div class="card-surface rgb-border-glow w-full max-w-[420px] rounded-3xl p-4 sm:p-5 space-y-4 shadow-2xl max-h-[88dvh] flex flex-col">
+                    <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3 shrink-0">
                         <div class="flex items-center gap-2.5 min-w-0">
                             ${sec !== 'menu' ? `
-                                <button type="button" onclick="selectSettingsSection('menu')" class="w-9 h-9 rounded-2xl input-surface flex items-center justify-center text-cyan-300 shrink-0 active:scale-90 transition" title="Kembali ke Menu Pengaturan">
-                                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                <button type="button" onclick="selectSettingsSection('menu')" title="Kembali ke Menu Pengaturan" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center shrink-0 active:scale-90 transition">
+                                    <i data-lucide="arrow-left" class="w-4 h-4 text-cyan-300"></i>
                                 </button>
                             ` : `
-                                <div class="w-9 h-9 rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shrink-0 shadow">
+                                <div class="w-9 h-9 rounded-xl rgb-btn-gradient text-white flex items-center justify-center shrink-0">
                                     <i data-lucide="settings" class="w-4 h-4"></i>
                                 </div>
                             `}
                             <div class="min-w-0">
-                                <h2 class="text-sm font-extrabold truncate">${sectionTitles[sec] || 'Pengaturan'}</h2>
-                                <p class="text-[10px] text-cyan-300 truncate">Tersinkronisasi otomatis ke server Firebase</p>
+                                <h3 class="text-sm font-extrabold truncate">${escapeHtml(headerMeta.title)}</h3>
+                                <p class="text-[10px] opacity-65 truncate">${escapeHtml(headerMeta.sub)}</p>
                             </div>
                         </div>
-                        <button type="button" onclick="closeSettingsModal()" class="w-9 h-9 rounded-2xl input-surface text-slate-300 flex items-center justify-center shrink-0 active:scale-90 transition" title="Tutup Pengaturan">
+                        <button type="button" onclick="closeSettingsModal()" title="Tutup Pengaturan" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-rose-500/20 text-slate-200 hover:text-rose-300 flex items-center justify-center shrink-0 transition">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
 
-                    ${sec === 'menu' ? `
-                        <!-- 5 TOMBOL UTAMA DI DALAM PENGATURAN -->
-                        <div class="grid grid-cols-2 gap-3 pt-1">
-                            <button type="button" onclick="selectSettingsSection('font_icon')" class="input-surface hover:border-cyan-400/60 rounded-3xl p-4 flex flex-col items-start gap-2.5 text-left transition active:scale-95">
-                                <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 flex items-center justify-center">
-                                    <i data-lucide="type" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-extrabold">Size Icon & Font</div>
-                                    <div class="text-[10px] opacity-65 mt-0.5">Font ${Math.round(appState.fontScale * 100)}% • Ikon ${Math.round(appState.iconScale * 100)}%</div>
-                                </div>
-                            </button>
-
-                            <button type="button" onclick="selectSettingsSection('nav_size')" class="input-surface hover:border-purple-400/60 rounded-3xl p-4 flex flex-col items-start gap-2.5 text-left transition active:scale-95">
-                                <div class="w-11 h-11 rounded-2xl bg-purple-500/20 text-purple-300 border border-purple-400/30 flex items-center justify-center">
-                                    <i data-lucide="layout-grid" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-extrabold">Size Tombol Halaman</div>
-                                    <div class="text-[10px] opacity-65 mt-0.5">Skala Menu ${Math.round(appState.navButtonScale * 100)}%</div>
-                                </div>
-                            </button>
-
-                            <button type="button" onclick="selectSettingsSection('color_mode')" class="input-surface hover:border-pink-400/60 rounded-3xl p-4 flex flex-col items-start gap-2.5 text-left transition active:scale-95">
-                                <div class="w-11 h-11 rounded-2xl bg-pink-500/20 text-pink-300 border border-pink-400/30 flex items-center justify-center">
-                                    <i data-lucide="palette" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-extrabold">Mode Warna</div>
-                                    <div class="text-[10px] opacity-65 mt-0.5">20 Tema Warna RGB</div>
-                                </div>
-                            </button>
-
-                            <button type="button" onclick="selectSettingsSection('chat_wallpaper')" class="input-surface hover:border-emerald-400/60 rounded-3xl p-4 flex flex-col items-start gap-2.5 text-left transition active:scale-95">
-                                <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center">
-                                    <i data-lucide="image" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-extrabold">Wallpaper Chat</div>
-                                    <div class="text-[10px] opacity-65 mt-0.5">${wp.presetId === 'custom' ? 'Foto Kustom' : (CHAT_WALLPAPER_PRESETS.find(p => p.id === wp.presetId)?.name || 'Default Gelap')}</div>
-                                </div>
-                            </button>
-
-                            <button type="button" onclick="selectSettingsSection('security')" class="col-span-2 input-surface hover:border-amber-400/60 rounded-3xl p-4 flex items-center gap-3 text-left transition active:scale-95">
-                                <div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0">
-                                    <i data-lucide="shield-check" class="w-5 h-5"></i>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-extrabold">Sandi & Keamanan</div>
-                                    <div class="text-[10px] opacity-65 mt-0.5">Ubah Username & Password Login Server</div>
-                                </div>
-                            </button>
-                        </div>
-                    ` : ''}
-
-                    ${sec === 'font_icon' ? `
-                        <!-- SUB-PANEL 1: SIZE ICON & FONT -->
-                        <div class="space-y-4 fade-in">
-                            <div class="input-surface rounded-2xl p-3.5 space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-extrabold flex items-center gap-1.5"><i data-lucide="type" class="w-4 h-4 text-cyan-400"></i> Ukuran Font Bebas</span>
-                                    <span id="slider-font-badge" class="font-mono-tech text-xs font-extrabold text-cyan-300">${Math.round(appState.fontScale * 100)}%</span>
-                                </div>
-                                <input type="range" min="0.80" max="1.35" step="0.05" value="${appState.fontScale}" oninput="handleLiveSliderFont(this.value)" onchange="updateFontScaleSetting(this.value)" class="wandaka-slider">
-                                <div class="grid grid-cols-4 gap-1.5 pt-1">
-                                    ${fontPresets.map(opt => {
-                                        const active = Math.abs(appState.fontScale - opt.scale) < 0.02;
-                                        return `<button type="button" onclick="updateFontScaleSetting(${opt.scale})" class="py-1.5 rounded-xl text-[10px] font-extrabold transition ${active ? 'rgb-btn-gradient text-white' : 'bg-white/5 opacity-80 hover:opacity-100'}">${opt.label}</button>`;
-                                    }).join('')}
-                                </div>
-                            </div>
-
-                            <div class="input-surface rounded-2xl p-3.5 space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-extrabold flex items-center gap-1.5"><i data-lucide="maximize-2" class="w-4 h-4 text-purple-400"></i> Ukuran Ikon & Avatar Bebas</span>
-                                    <span id="slider-icon-badge" class="font-mono-tech text-xs font-extrabold text-purple-300">${Math.round(appState.iconScale * 100)}%</span>
-                                </div>
-                                <input type="range" min="0.75" max="1.40" step="0.05" value="${appState.iconScale}" oninput="handleLiveSliderIcon(this.value)" onchange="updateIconScaleSetting(this.value)" class="wandaka-slider">
-                                <div class="grid grid-cols-4 gap-1.5 pt-1">
-                                    ${iconPresets.map(opt => {
-                                        const active = Math.abs(appState.iconScale - opt.scale) < 0.02;
-                                        return `<button type="button" onclick="updateIconScaleSetting(${opt.scale})" class="py-1.5 rounded-xl text-[10px] font-extrabold transition ${active ? 'rgb-btn-gradient text-white' : 'bg-white/5 opacity-80 hover:opacity-100'}">${opt.label}</button>`;
-                                    }).join('')}
-                                </div>
-                            </div>
-                        </div>
-                    ` : ''}
-
-                    ${sec === 'nav_size' ? `
-                        <!-- SUB-PANEL 2: SIZE TOMBOL HALAMAN (REALTRACK, CHAT, PANGGILAN, KITA) -->
-                        <div class="space-y-4 fade-in">
-                            <div class="input-surface rounded-2xl p-3.5 space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-extrabold flex items-center gap-1.5"><i data-lucide="layout-grid" class="w-4 h-4 text-purple-400"></i> Ukuran Tombol Halaman</span>
-                                    <span id="slider-nav-badge" class="font-mono-tech text-xs font-extrabold text-cyan-300">${Math.round(appState.navButtonScale * 100)}%</span>
-                                </div>
-                                <p class="text-[10.5px] opacity-75 leading-relaxed">Atur ukuran ikon & tombol navigasi halaman <strong>RealTrack</strong>, <strong>Chat</strong>, <strong>Panggilan</strong>, dan <strong>Kita</strong> secara bebas dan tersimpan ke server.</p>
-                                <input type="range" min="0.75" max="1.45" step="0.05" value="${appState.navButtonScale}" oninput="handleLiveSliderNavButton(this.value)" onchange="updateNavButtonScaleSetting(this.value)" class="wandaka-slider">
-                                <div class="grid grid-cols-4 gap-1.5 pt-1">
-                                    ${navPresets.map(opt => {
-                                        const active = Math.abs(appState.navButtonScale - opt.scale) < 0.02;
-                                        return `<button type="button" onclick="updateNavButtonScaleSetting(${opt.scale})" class="py-2 rounded-xl text-[10px] font-extrabold transition ${active ? 'rgb-btn-gradient text-white' : 'bg-white/5 opacity-80 hover:opacity-100'}">${opt.label} (${Math.round(opt.scale * 100)}%)</button>`;
-                                    }).join('')}
-                                </div>
-                            </div>
-
-                            <!-- Pratinjau Langsung 4 Ikon Halaman -->
-                            <div class="input-surface rounded-2xl p-3 space-y-2">
-                                <div class="text-[10px] font-bold uppercase opacity-65">Pratinjau Ikon Halaman Aktif</div>
-                                <div class="grid grid-cols-4 gap-2 text-center">
-                                    <div class="p-2 rounded-xl bg-white/5 flex flex-col items-center">
-                                        <i data-lucide="radar" class="w-4 h-4 text-cyan-300"></i>
-                                        <span class="text-[9.5px] font-bold mt-1">RealTrack</span>
-                                    </div>
-                                    <div class="p-2 rounded-xl bg-white/5 flex flex-col items-center">
-                                        <i data-lucide="message-circle" class="w-4 h-4 text-purple-300"></i>
-                                        <span class="text-[9.5px] font-bold mt-1">Chat</span>
-                                    </div>
-                                    <div class="p-2 rounded-xl bg-white/5 flex flex-col items-center">
-                                        <i data-lucide="phone" class="w-4 h-4 text-emerald-300"></i>
-                                        <span class="text-[9.5px] font-bold mt-1">Panggilan</span>
-                                    </div>
-                                    <div class="p-2 rounded-xl bg-white/5 flex flex-col items-center">
-                                        <i data-lucide="heart" class="w-4 h-4 text-pink-400"></i>
-                                        <span class="text-[9.5px] font-bold mt-1">Kita</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ` : ''}
-
-                    ${sec === 'color_mode' ? `
-                        <!-- SUB-PANEL 3: MODE WARNA RGB (20 PILIHAN TEMA) -->
-                        <div class="space-y-3 fade-in">
-                            <p class="text-[11px] opacity-75">Pilih dari <strong>20 tema warna RGB</strong> berikut. Perubahan langsung disinkronkan ke server.</p>
-                            <div class="grid grid-cols-2 gap-2 max-h-[54dvh] overflow-y-auto no-scrollbar pr-0.5">
-                                ${COLOR_THEMES_20.map(th => {
-                                    const active = appState.theme === th.id;
-                                    return `
-                                    <button type="button" onclick="setAppTheme('${th.id}')" class="p-3 rounded-2xl border ${active ? 'border-cyan-400 bg-white/10 shadow-lg ring-1 ring-cyan-300/60' : 'border-white/10 input-surface hover:border-white/25'} flex flex-col gap-2 text-left transition active:scale-95">
-                                        <div class="flex items-center justify-between gap-2 w-full">
-                                            <span class="w-8 h-8 rounded-xl bg-gradient-to-tr ${th.colors} shrink-0 shadow-md ring-2 ring-white/20"></span>
-                                            ${active ? `<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[9px] font-extrabold shrink-0">Aktif</span>` : `<span class="text-[9px] opacity-45 shrink-0">Pilih</span>`}
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="text-[11px] font-extrabold truncate">${th.name}</div>
-                                            <div class="text-[9.5px] opacity-65 truncate">${th.desc}</div>
-                                        </div>
-                                    </button>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-                    ` : ''}
-
-                    ${sec === 'chat_wallpaper' ? `
-                        <!-- SUB-PANEL 4: WALLPAPER CHAT (PRESET + UPLOAD + OPASITAS & BLUR) -->
-                        <div class="space-y-3.5 fade-in">
-                            <!-- Pratinjau Langsung Gelembung Chat -->
-                            <div class="relative rounded-2xl overflow-hidden border border-white/15 h-32 p-3 flex flex-col justify-between bg-[#090d16]">
-                                ${renderChatWallpaperLayerHtml()}
-                                <div class="relative z-10 self-start max-w-[78%] rounded-2xl rounded-bl-sm px-3 py-1.5 chat-bubble-partner text-[10.5px]">
-                                    Halo sayang, wallpaper baru kita keren banget! 💜
-                                </div>
-                                <div class="relative z-10 self-end max-w-[78%] rounded-2xl rounded-br-sm px-3 py-1.5 chat-bubble-me text-[10.5px]">
-                                    Iya dong, langsung tersimpan di server ✨
-                                </div>
-                            </div>
-
-                            <!-- Upload Gambar Kustom -->
-                            <div class="flex items-center gap-2">
-                                <input id="custom-chat-wallpaper-input" type="file" accept="image/*" onchange="handleCustomChatWallpaperUpload(this)" class="hidden">
-                                <button type="button" onclick="document.getElementById('custom-chat-wallpaper-input').click()" class="flex-1 py-2.5 px-3 rounded-2xl rgb-btn-gradient text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow active:scale-95 transition">
-                                    <i data-lucide="image-plus" class="w-4 h-4"></i>
-                                    <span>Unggah Foto dari Galeri</span>
-                                </button>
-                                ${wp.presetId !== 'wp-default' ? `
-                                    <button type="button" onclick="selectChatWallpaperPreset('wp-default')" class="py-2.5 px-3 rounded-2xl input-surface text-rose-300 text-xs font-bold shrink-0 active:scale-95 transition">
-                                        Reset
-                                    </button>
-                                ` : ''}
-                            </div>
-
-                            <!-- Slider Opasitas Gelap & Blur -->
-                            <div class="input-surface rounded-2xl p-3 space-y-2.5">
-                                <div class="space-y-1">
-                                    <div class="flex items-center justify-between text-[10.5px] font-extrabold">
-                                        <span>Kegelapan Lapisan (Keterbacaan Teks)</span>
-                                        <span id="wp-opacity-badge" class="font-mono-tech text-cyan-300">${Math.round(wp.dimOpacity * 100)}%</span>
-                                    </div>
-                                    <input type="range" min="0.15" max="0.90" step="0.05" value="${wp.dimOpacity}" oninput="handleLiveWallpaperOpacity(this.value)" onchange="commitWallpaperOpacity(this.value)" class="wandaka-slider">
-                                </div>
-                                <div class="space-y-1">
-                                    <div class="flex items-center justify-between text-[10.5px] font-extrabold">
-                                        <span>Efek Blur Latar Belakang</span>
-                                        <span id="wp-blur-badge" class="font-mono-tech text-purple-300">${wp.blurPx}px</span>
-                                    </div>
-                                    <input type="range" min="0" max="16" step="1" value="${wp.blurPx}" oninput="handleLiveWallpaperBlur(this.value)" onchange="commitWallpaperBlur(this.value)" class="wandaka-slider">
-                                </div>
-                            </div>
-
-                            <!-- 8 Pilihan Preset Wallpaper -->
-                            <div class="space-y-1.5">
-                                <div class="text-[10px] font-bold uppercase opacity-65">Preset Wallpaper Elegan</div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    ${CHAT_WALLPAPER_PRESETS.map(item => {
-                                        const active = wp.presetId === item.id;
-                                        return `
-                                            <button type="button" onclick="selectChatWallpaperPreset('${item.id}')" class="p-2.5 rounded-2xl border ${active ? 'border-cyan-400 bg-white/10 shadow' : 'border-white/10 input-surface'} flex items-center gap-2.5 text-left transition active:scale-95">
-                                                <span class="w-9 h-9 rounded-xl shrink-0 border border-white/20 shadow-inner" style="background: ${item.previewCss}; background-size: 16px 16px;"></span>
-                                                <div class="min-w-0">
-                                                    <div class="text-[10.5px] font-extrabold truncate">${item.name}</div>
-                                                    <div class="text-[9px] opacity-60 truncate">${item.desc}</div>
-                                                </div>
-                                            </button>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            </div>
-                        </div>
-                    ` : ''}
-
-                    ${sec === 'security' ? `
-                        <!-- SUB-PANEL 4: SANDI & KEAMANAN (UBAH USERNAME & PASSWORD SERVER) -->
-                        <form onsubmit="handleUpdateAccountCredentials(event)" class="space-y-3 fade-in">
-                            <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/25 text-[10.5px] text-amber-200 leading-relaxed">
-                                Perubahan <strong>Username</strong> dan <strong>Password</strong> langsung disinkronkan ke Firebase Realtime Database untuk login berikutnya.
-                            </div>
-                            <div>
-                                <label for="settings-username-input" class="block text-[10px] font-bold opacity-75 mb-1">Username Login Baru</label>
-                                <input id="settings-username-input" type="text" value="${escapeHtml(me.username || me.id)}" autocomplete="username" required placeholder="Masukkan username baru" class="input-surface w-full rounded-2xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-cyan-400">
-                            </div>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div>
-                                    <label for="settings-password-input" class="block text-[10px] font-bold opacity-75 mb-1">Password Baru</label>
-                                    <input id="settings-password-input" type="password" autocomplete="new-password" required minlength="6" placeholder="Min. 6 karakter" class="input-surface w-full rounded-2xl px-3 py-2.5 text-xs focus:outline-none focus:border-cyan-400">
-                                </div>
-                                <div>
-                                    <label for="settings-password-confirm" class="block text-[10px] font-bold opacity-75 mb-1">Konfirmasi Password</label>
-                                    <input id="settings-password-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="Ulangi password" class="input-surface w-full rounded-2xl px-3 py-2.5 text-xs focus:outline-none focus:border-cyan-400">
-                                </div>
-                            </div>
-                            <button type="submit" class="w-full py-3 rounded-2xl rgb-btn-gradient text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-lg active:scale-95 transition">
-                                <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-                                <span>Simpan Username & Password ke Server</span>
-                            </button>
-                        </form>
-                    ` : ''}
+                    <div class="overflow-y-auto no-scrollbar flex-1 pr-0.5">
+                        ${bodyContentHtml}
+                    </div>
                 </div>
             </div>
             `;
@@ -5053,154 +5115,143 @@
         function renderUsTab() {
             const me = getMe();
             const partner = getPartner();
-            const daysConnected = getRelationshipDays();
+            const daysTogether = getRelationshipDays();
 
             return `
             <div class="flex-1 overflow-y-auto no-scrollbar fade-in pb-4">
                 <header class="app-main-header border-b border-white/10 bg-slate-950/65 backdrop-blur-xl flex items-center justify-between gap-3 sticky top-0 z-30">
                     <div class="flex items-center gap-3 min-w-0">
-                        <img data-profile-avatar="${me.id}" src="${me.avatar}" onclick="openProfileMenu('${me.id}')" role="button" title="Kelola foto profil" alt="${me.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ring-pink-400 shrink-0 cursor-pointer shadow-lg">
+                        <div class="header-avatar-lg rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shrink-0 shadow-lg">
+                            <i data-lucide="heart" class="w-6 h-6"></i>
+                        </div>
                         <div class="min-w-0">
-                            <h1 class="text-base sm:text-lg font-extrabold truncate">Kita</h1>
-                            <p class="text-xs text-pink-300 truncate mt-0.5">${escapeHtml(me.displayName)} & ${escapeHtml(partner.displayName)} • 💖 ${daysConnected} Hari</p>
+                            <h1 class="text-base sm:text-lg font-extrabold truncate">Profil & Ruang Kita</h1>
+                            <p class="text-xs text-cyan-300 truncate mt-0.5">${daysTogether} Hari Bersama • @${escapeHtml(me.username || me.id)}</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="openSettingsModal('menu')" aria-label="Buka Pengaturan" title="Buka Pengaturan" class="w-11 h-11 rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shadow-lg active:scale-95 transition">
-                            <i data-lucide="settings" class="w-5 h-5"></i>
-                        </button>
-                        <button type="button" onclick="handleLogout()" aria-label="Keluar Akun" title="Keluar Akun" class="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-rose-300 flex items-center justify-center active:scale-95 transition">
-                            <i data-lucide="log-out" class="w-5 h-5"></i>
-                        </button>
-                    </div>
+                    <button type="button" onclick="openSettingsModal('menu')" title="Buka Pengaturan" class="w-11 h-11 rounded-2xl card-surface text-cyan-300 flex items-center justify-center shrink-0 active:scale-95 transition">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
                 </header>
 
                 <div class="p-4 space-y-4">
-                    <!-- Kartu Pasangan & Penghitung Hari Terhubung -->
-                    <div class="card-surface rgb-border-glow rounded-3xl p-4 text-center space-y-3">
+                    <!-- Kartu Pasangan -->
+                    <section class="card-surface rgb-border-glow rounded-3xl p-4 text-center space-y-3">
                         <div class="flex items-center justify-center gap-3">
                             <img data-profile-avatar="${me.id}" src="${me.avatar}" onclick="openProfileMenu('${me.id}')" role="button" title="Kelola foto profil" alt="${me.displayName}" class="w-14 h-14 rounded-full object-cover ring-2 ring-cyan-400 cursor-pointer">
-                            <div class="w-8 h-8 rounded-full rgb-btn-gradient text-white flex items-center justify-center shadow">
+                            <div class="w-9 h-9 rounded-full rgb-btn-gradient text-white flex items-center justify-center shadow-lg">
                                 <i data-lucide="heart" class="w-4 h-4"></i>
                             </div>
                             <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openProfileMenu('${partner.id}')" role="button" title="Lihat foto profil" alt="${partner.displayName}" class="w-14 h-14 rounded-full object-cover ring-2 ring-pink-400 cursor-pointer">
                         </div>
                         <div>
                             <h2 class="text-sm font-extrabold">${escapeHtml(me.displayName)} & ${escapeHtml(partner.displayName)}</h2>
-                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-400/30 text-pink-300 text-xs font-extrabold mt-1.5">
-                                <span>K O N E K S I</span>
-                                <span>💖 ${daysConnected} Hari</span>
+                            <p class="text-[11px] text-cyan-300 font-semibold">Bersama sejak 3 November 2026 (${daysTogether} Hari)</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-left">
+                            <div class="input-surface rounded-2xl p-2.5">
+                                <div class="text-[9px] opacity-60">Mood ${escapeHtml(me.displayName)}</div>
+                                <div class="text-xs font-extrabold mt-0.5">${me.mood.emoji} ${escapeHtml(me.mood.label)}</div>
+                            </div>
+                            <div class="input-surface rounded-2xl p-2.5">
+                                <div class="text-[9px] opacity-60">Mood ${escapeHtml(partner.displayName)}</div>
+                                <div class="text-xs font-extrabold mt-0.5">${partner.mood.emoji} ${escapeHtml(partner.mood.label)}</div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    <!-- Ganti Mood Live -->
-                    <div class="card-surface rounded-3xl p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-extrabold">Mood Saat Ini</h3>
-                            <span class="text-[10px] text-cyan-300 font-bold">${me.mood.emoji} ${me.mood.label}</span>
-                        </div>
-                        <div class="grid grid-cols-3 gap-1.5">
+                    <!-- Update Mood -->
+                    <section class="card-surface rounded-3xl p-4 space-y-2.5">
+                        <h3 class="text-xs font-extrabold">Update Mood Kamu Hari Ini</h3>
+                        <div class="grid grid-cols-3 gap-2">
                             ${MOOD_PRESETS.map((m, idx) => `
-                                <button type="button" onclick="updateMyMood(${idx})" class="p-2 rounded-2xl text-[10px] font-bold border ${me.mood.label === m.label ? 'border-purple-400 bg-purple-500/20' : 'border-white/5 input-surface'} truncate active:scale-95 transition">
-                                    ${m.emoji} ${m.label}
+                                <button type="button" onclick="updateMyMood(${idx})" class="input-surface hover:border-cyan-400/50 rounded-2xl p-2 text-center transition">
+                                    <div class="text-base">${m.emoji}</div>
+                                    <div class="text-[9.5px] font-bold truncate mt-0.5">${escapeHtml(m.label)}</div>
                                 </button>
                             `).join('')}
                         </div>
-                    </div>
+                    </section>
 
-                    <!-- Love Notes -->
-                    <div class="card-surface rounded-3xl p-3.5 space-y-2.5">
+                    <!-- Catatan Cinta -->
+                    <section class="card-surface rounded-3xl p-4 space-y-2.5">
                         <h3 class="text-xs font-extrabold flex items-center gap-1.5">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-pink-400"></i>
-                            <span>Catatan Cinta</span>
+                            <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-pink-400"></i>
+                            <span>Papan Catatan Pasangan</span>
                         </h3>
                         <form onsubmit="handleAddLoveNote(event)" class="flex gap-2">
-                            <input id="love-note-input" type="text" placeholder="Tulis pesan buat ${escapeHtml(partner.displayName)}..." class="input-surface flex-1 rounded-2xl px-3 py-2 text-[11px] focus:outline-none focus:border-pink-400">
-                            <button type="submit" class="px-3 py-2 rounded-2xl rgb-btn-gradient text-white text-[11px] font-extrabold">Kirim</button>
+                            <input id="love-note-input" type="text" placeholder="Tulis pesan manis..." class="input-surface flex-1 rounded-xl px-3 py-2 text-xs focus:outline-none">
+                            <button type="submit" class="px-3 py-2 rounded-xl rgb-btn-gradient text-white text-xs font-extrabold">Tempel</button>
                         </form>
-                        <div class="space-y-2 pt-1">
+                        <div class="space-y-2">
                             ${appState.loveNotes.map(n => `
-                                <div class="input-surface rounded-2xl p-2.5 text-[11px]">
-                                    <div class="flex justify-between text-[9.5px] opacity-60 mb-1">
-                                        <strong class="text-pink-300">${escapeHtml(n.author)}</strong>
+                                <div class="input-surface rounded-2xl p-3 text-xs">
+                                    <div class="flex justify-between text-[10px] opacity-65 mb-1">
+                                        <span class="font-bold text-cyan-300">${escapeHtml(n.author)}</span>
                                         <span>${escapeHtml(n.date)}</span>
                                     </div>
                                     <p class="leading-relaxed">${escapeHtml(n.text)}</p>
                                 </div>
                             `).join('')}
                         </div>
-                    </div>
+                    </section>
 
-                    <!-- Panel Izin Perangkat & Bahasa -->
-                    <div class="card-surface rounded-3xl p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-extrabold">Izin Perangkat & Bahasa</h3>
-                            <select onchange="setUserLanguage(this.value)" class="input-surface rounded-xl px-2 py-1 text-[10px] font-bold">
-                                <option value="id-ID" ${appState.language === 'id-ID' ? 'selected' : ''}>🇮🇩 Indonesia</option>
-                                <option value="en-US" ${appState.language === 'en-US' ? 'selected' : ''}>🇺🇸 English</option>
-                            </select>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            ${[
-                                ['location', 'Lokasi GPS'],
-                                ['microphone', 'Mikrofon'],
-                                ['camera', 'Kamera'],
-                                ['notifications', 'Notifikasi']
-                            ].map(([k, label]) => `
-                                <button type="button" onclick="requestDevicePermission('${k}')" class="input-surface rounded-2xl p-2.5 flex items-center justify-between text-[10px] font-bold">
-                                    <span>${label}</span>
-                                    <span class="px-2 py-0.5 rounded-full ${me.permissions[k] === 'granted' ? 'bg-emerald-500/20 text-emerald-300' : me.permissions[k] === 'denied' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">
-                                        ${me.permissions[k] === 'granted' ? 'Diizinkan' : me.permissions[k] === 'denied' ? 'Ditolak' : 'Minta izin'}
-                                    </span>
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
+                    <!-- Tombol Buka Pengaturan & Keluar Akun -->
+                    <div class="space-y-2.5 pt-1">
+                        <button type="button" onclick="openSettingsModal('menu')" class="w-full py-3.5 rounded-2xl card-surface rgb-border-glow hover:border-cyan-400/60 text-xs font-extrabold flex items-center justify-center gap-2 text-cyan-300 active:scale-95 transition">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                            <span>Pengaturan Tampilan, Warna & Akun</span>
+                        </button>
 
-                    <!-- Tombol Logout -->
-                    <button type="button" onclick="handleLogout()" class="w-full py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-300 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-95 transition">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                        <span>Keluar dari Akun (${escapeHtml(me.displayName)})</span>
-                    </button>
+                        <button type="button" onclick="handleLogout()" class="w-full py-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span>Keluar dari Akun (${escapeHtml(me.displayName)})</span>
+                        </button>
+                    </div>
                 </div>
             </div>
-            ${renderSettingsDrawerModal()}
+            ${renderSettingsModalOverlay()}
             `;
         }
 
         // =========================================================================
-        // 10. NAVIGASI 5 TAB UTAMA & ROOT RENDERER
+        // 10. NAVIGASI BAWAH & RENDER UTAMA
         // =========================================================================
-        function switchTab(tabName) {
-            if (appState.activeTab === 'radar' && tabName !== 'radar') {
+        function switchTab(tabId) {
+            if (tabId === appState.activeTab) return;
+            if (appState.activeTab === 'radar' && tabId !== 'radar') {
                 destroyLeafletMap();
             }
-            appState.activeTab = tabName;
-            appState.settingsModalOpen = false;
-            if (tabName === 'chat') markIncomingMessagesAsReadInFirebase();
+            if (appState.activeTab === 'chat' && tabId !== 'chat') {
+                stopVoiceNoteRecording(true);
+                stopVoiceNotePlayback();
+                showEmojiPickerInChat = false;
+                activeReactionPickerMsgId = null;
+            }
+            appState.activeTab = tabId;
+            if (tabId === 'chat') markIncomingMessagesAsReadInFirebase();
             renderApp();
-            if (tabName === 'chat') scrollChatBottom();
-            if (tabName === 'rahul') scrollRahulBottom();
+            if (tabId === 'chat') scrollChatBottom();
+            if (tabId === 'rahul') scrollRahulBottom();
         }
 
-        function renderBottomNavBar() {
+        function renderBottomNav() {
             const tabs = [
                 { id: 'radar', label: 'RealTrack', icon: 'radar' },
                 { id: 'chat', label: 'Obrolan', icon: 'message-circle' },
-                { id: 'rahul', label: 'Rahul AI', icon: 'sparkles', image: 'Rahul AI.png' },
-                { id: 'calls', label: 'Panggilan', icon: 'phone' },
+                { id: 'rahul', label: 'Rahul AI', img: 'Rahul AI.png' },
+                { id: 'calls', label: 'Panggilan', icon: 'phone-call' },
                 { id: 'us', label: 'Kita', icon: 'heart' }
             ];
 
             return `
-            <nav class="bottom-nav-bar px-2 border-t border-white/10 bg-slate-950/85 backdrop-blur-xl grid grid-cols-5 gap-1 shrink-0">
+            <nav class="bottom-nav-bar border-t border-white/10 bg-[#070b14]/95 backdrop-blur-xl px-1.5 grid grid-cols-5 gap-1 shrink-0 z-40">
                 ${tabs.map(t => {
                     const active = appState.activeTab === t.id;
                     return `
-                        <button type="button" onclick="switchTab('${t.id}')" class="bottom-nav-btn flex flex-col items-center justify-center rounded-2xl transition active:scale-95 ${active ? 'rgb-btn-gradient text-white shadow-md' : 'text-slate-400 hover:text-white'}">
-                            ${t.id === 'rahul' ? `<img src="${t.image}" alt="Rahul AI" class="bottom-nav-img rounded-md object-cover shadow-sm" />` : t.id === 'us' ? `<i data-lucide="heart" class="w-4 h-4 text-pink-400 fill-pink-400"></i>` : `<i data-lucide="${t.icon}" class="w-4 h-4"></i>`}
-                            <span class="bottom-nav-label font-extrabold">${t.label}</span>
+                        <button type="button" onclick="switchTab('${t.id}')" class="bottom-nav-btn rounded-2xl flex flex-col items-center justify-center transition ${active ? 'rgb-btn-gradient text-white shadow-md' : 'opacity-65 hover:opacity-100'}">
+                            ${t.img ? `<img src="${t.img}" alt="${t.label}" class="bottom-nav-img rounded-md object-cover bg-[#17133f]">` : `<i data-lucide="${t.icon}" class="w-4 h-4"></i>`}
+                            <span class="bottom-nav-label font-extrabold tracking-tight leading-none">${t.label}</span>
                         </button>
                     `;
                 }).join('')}
@@ -5212,56 +5263,169 @@
             const root = document.getElementById('app');
             if (!root) return;
 
-            const prevRadarScroll = appState.activeTab === 'radar'
-                ? (document.getElementById('realtrack-scroll-container')?.scrollTop ?? savedRadarScrollTop)
-                : 0;
-
             if (!appState.currentUser) {
                 root.innerHTML = renderLoginScreen();
                 if (window.lucide) lucide.createIcons();
                 return;
             }
 
-            initFirebaseRealtimeEngine();
             bindFirebaseOnlinePresenceSync(appState.currentUser);
-            bindRealTrackFirebaseSync(appState.currentUser);
             bindFirebaseWebRtcSignaling(appState.currentUser);
             bindFirebaseChatRealtimeSync(appState.currentUser);
+            bindRealTrackFirebaseSync(appState.currentUser);
 
-            let contentHtml = '';
-            if (appState.activeTab === 'radar') contentHtml = renderRadarTab();
-            else if (appState.activeTab === 'chat') contentHtml = renderChatTab();
-            else if (appState.activeTab === 'rahul') contentHtml = renderRahulTab();
-            else if (appState.activeTab === 'calls') contentHtml = renderCallsTab();
-            else if (appState.activeTab === 'us') contentHtml = renderUsTab();
+            if (appState.activeTab === 'radar' && leafletMap && document.getElementById('realtrack-map')) {
+                updateRadarTabDomAndMapOnly();
+                return;
+            }
 
-            root.innerHTML = `${contentHtml}${renderBottomNavBar()}`;
+            if (appState.activeTab === 'chat') markIncomingMessagesAsReadInFirebase();
+
+            let pageHtml = '';
+            if (appState.activeTab === 'radar') pageHtml = renderRadarTab();
+            else if (appState.activeTab === 'chat') pageHtml = renderChatTab();
+            else if (appState.activeTab === 'rahul') pageHtml = renderRahulTab();
+            else if (appState.activeTab === 'calls') pageHtml = renderCallsTab();
+            else if (appState.activeTab === 'us') pageHtml = renderUsTab();
+
+            root.innerHTML = `
+                ${pageHtml}
+                ${renderBottomNav()}
+            `;
+
             if (window.lucide) lucide.createIcons();
-            if (appState.activeTab === 'us') refreshBrowserPermissionStates();
+
             if (appState.activeTab === 'radar') {
-                const nextScrollEl = document.getElementById('realtrack-scroll-container');
-                if (nextScrollEl) {
-                    nextScrollEl.scrollTop = prevRadarScroll;
-                    nextScrollEl.addEventListener('scroll', () => {
-                        savedRadarScrollTop = nextScrollEl.scrollTop;
-                    }, { passive: true });
-                }
-                initLeafletRadarMap();
+                setTimeout(() => {
+                    initLeafletRadarMap();
+                    const scrollEl = document.getElementById('realtrack-scroll-container');
+                    if (scrollEl && savedRadarScrollTop > 0) scrollEl.scrollTop = savedRadarScrollTop;
+                }, 40);
             }
         }
 
-        function bootstrapWandakaApp() {
+        function saveUserSettings(uid, payload) {
+            if (!uid || !rtdb) return Promise.resolve();
+            return rtdb.ref(`users/${uid}/settings`).update(payload).catch(() => {});
+        }
+
+        async function reverseGeocodeRealTrack(lat, lng) {
+            try {
+                const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=id`);
+                if (!res.ok) return null;
+                const d = await res.json();
+                return {
+                    street: d.locality || d.city || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+                    kelurahan: d.locality || '',
+                    kecamatan: d.localityInfo?.administrative?.[3]?.name || d.locality || '',
+                    kabupaten: d.city || d.localityInfo?.administrative?.[2]?.name || '',
+                    city: d.city || '',
+                    province: d.principalSubdivision || '',
+                    postalCode: d.postcode || '',
+                    building: d.locality || 'Lokasi GPS Perangkat'
+                };
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function toggleRealTrackLocationSharing() {
+            const uid = appState.currentUser;
+            const me = getMe();
+            if (!uid || !me) return;
+            if (me.device?.locationSharing) {
+                stopRealTrackLocationWatch();
+                showToast('Berbagi lokasi dijeda', 'pause-circle');
+                return;
+            }
+            if (!navigator.geolocation) {
+                showToast('Browser tidak mendukung GPS', 'alert-circle');
+                return;
+            }
+            me.permissions = { ...(me.permissions || {}), location: 'granted' };
+            startRealTrackLocationWatch();
+            showToast('Mengaktifkan pelacakan GPS perangkat...', 'map-pin');
+        }
+
+        function startRealTrackLocationWatch() {
+            const uid = appState.currentUser;
+            const me = getMe();
+            if (!uid || !me || !navigator.geolocation) return;
+            if (realTrackGeoWatchId !== null) return;
+
+            me.device.locationSharing = true;
+            me.device.locationSource = 'GPS Perangkat Aktif';
+            updateRadarTabDomAndMapOnly();
+
+            realTrackGeoWatchId = navigator.geolocation.watchPosition(
+                async (pos) => {
+                    const { latitude, longitude, accuracy, speed } = pos.coords;
+                    const speedKmh = typeof speed === 'number' && !Number.isNaN(speed) ? Math.max(0, Math.round(speed * 3.6)) : 0;
+                    me.permissions = { ...(me.permissions || {}), location: 'granted' };
+                    me.device.lat = latitude;
+                    me.device.lng = longitude;
+                    me.device.gpsAccuracyMeters = Math.round(accuracy || 0);
+                    me.device.gpsAccuracy = `±${Math.round(accuracy || 5)} m`;
+                    me.device.speedKmh = speedKmh;
+                    me.device.speed = `${speedKmh} km/j`;
+                    me.device.locationSharing = true;
+                    me.device.locationSource = `GPS Akurat (±${Math.round(accuracy || 5)} m)`;
+                    me.device.locationUpdatedAt = Date.now();
+
+                    const geo = await reverseGeocodeRealTrack(latitude, longitude);
+                    if (geo) {
+                        Object.assign(me.device, geo);
+                    }
+                    appendTrailPointForUser(uid, latitude, longitude, speedKmh);
+                    if (appState.currentUser === uid && appState.activeTab === 'radar') {
+                        updateRadarTabDomAndMapOnly();
+                    }
+                },
+                (err) => {
+                    me.device.locationSharing = false;
+                    me.device.locationSource = err?.code === 1 ? 'Izin GPS ditolak browser' : 'Sinyal GPS tidak tersedia';
+                    if (realTrackGeoWatchId !== null) {
+                        navigator.geolocation.clearWatch(realTrackGeoWatchId);
+                        realTrackGeoWatchId = null;
+                    }
+                    syncUserDeviceAndLocationToFirebase(uid);
+                    if (appState.currentUser === uid && appState.activeTab === 'radar') {
+                        updateRadarTabDomAndMapOnly();
+                    }
+                    showToast(me.device.locationSource, 'alert-circle');
+                },
+                { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+            );
+        }
+
+        function stopRealTrackLocationWatch() {
+            const uid = appState.currentUser;
+            const me = getMe();
+            if (realTrackGeoWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(realTrackGeoWatchId);
+                realTrackGeoWatchId = null;
+            }
+            if (uid && me?.device) {
+                me.device.locationSharing = false;
+                me.device.locationSource = 'Berbagi lokasi dijeda';
+                syncUserDeviceAndLocationToFirebase(uid);
+            }
+            if (appState.activeTab === 'radar') updateRadarTabDomAndMapOnly();
+        }
+
+        // =========================================================================
+        // 11. BOOTSTRAP APLIKASI & LOCK SCREEN
+        // =========================================================================
+        (function bootstrapWandakaApp() {
             loadCredentialsCacheLocal();
+            initFirebaseRealtimeEngine();
+            syncServerCredentialsNow();
+            bindServerCredentialsRealtime();
+            bindProfileAvatarRealtime();
+
             try {
                 const rawPrefs = JSON.parse(localStorage.getItem(STORAGE_KEY_UI_PREFS) || 'null');
                 if (rawPrefs) {
-                    if (rawPrefs.theme) {
-                        appState.theme = rawPrefs.theme;
-                        document.body.className = rawPrefs.theme;
-                    }
-                    if (rawPrefs.chatWallpaper) {
-                        appState.chatWallpaper = normalizeChatWallpaper(rawPrefs.chatWallpaper);
-                    }
                     applyUiScalePreferences(
                         rawPrefs.fontScale || 1,
                         rawPrefs.iconScale || 1,
@@ -5269,64 +5433,67 @@
                         false,
                         true
                     );
-                } else {
-                    applyUiScalePreferences(1, 1, 1, false, true);
+                    if (rawPrefs.chatWallpaper) {
+                        appState.chatWallpaper = normalizeChatWallpaper(rawPrefs.chatWallpaper);
+                    }
                 }
+            } catch (_) {}
 
+            try {
                 const rawSession = JSON.parse(localStorage.getItem(STORAGE_KEY_SESSION) || 'null');
                 if (rawSession) {
-                    if (rawSession.theme) {
-                        appState.theme = rawSession.theme;
-                        document.body.className = rawSession.theme;
-                    }
+                    if (rawSession.theme) appState.theme = rawSession.theme;
                     if (rawSession.user && ACCOUNTS[rawSession.user]) {
                         appState.currentUser = rawSession.user;
                     }
                 }
-                const rawRahul = JSON.parse(localStorage.getItem(STORAGE_KEY_RAHUL) || 'null');
-                if (Array.isArray(rawRahul) && rawRahul.length > 0) appState.rahulMessages = rawRahul;
             } catch (_) {}
 
-            bindServerCredentialsRealtime();
-            syncServerCredentialsNow();
+            try {
+                const savedRahul = JSON.parse(localStorage.getItem(STORAGE_KEY_RAHUL) || 'null');
+                if (Array.isArray(savedRahul) && savedRahul.length > 0) {
+                    appState.rahulMessages = savedRahul;
+                }
+            } catch (_) {}
+
+            document.body.className = appState.theme;
             loadRahulFromRTDB();
 
             if (appState.currentUser) {
-                bindProfileAvatarRealtime();
                 startRealTrackLiveTracking();
             }
+
+            window.addEventListener('beforeunload', () => {
+                if (appState.currentUser && rtdb) {
+                    try {
+                        rtdb.ref(`users/${appState.currentUser}/isOnline`).set(false);
+                        rtdb.ref(`users/${appState.currentUser}/device/online`).set(false);
+                        rtdb.ref(`users/${appState.currentUser}/lastSeenAt`).set(Date.now());
+                    } catch (_) {}
+                }
+            });
+
             renderApp();
+        })();
+
+        const pwInputEl = document.getElementById('inputPw');
+        if (pwInputEl) {
+            pwInputEl.addEventListener('keypress', e => {
+                if (e.key === 'Enter') cekPassword();
+            });
         }
 
-        bootstrapWandakaApp();
-    </script>
-
-    <script>
         function cekPassword() {
-            const pw = document.getElementById('inputPw').value;
-            const err = document.getElementById('errorMsg');
-            const box = document.getElementById('pwBox');
-
-            if (pw === 'RahulAndreas') {
+            const val = document.getElementById('inputPw').value;
+            if (val === 'RahulAndreas') {
                 document.getElementById('lockScreen').classList.add('hidden');
-                sessionStorage.setItem('wandaka_unlocked', 'true');
-                err.textContent = '';
             } else {
-                err.textContent = '❌ Password salah! Coba lagi.';
+                const box = document.getElementById('pwBox');
                 box.classList.add('shake');
+                document.getElementById('errorMsg').innerText = 'Password salah! Minggir dulu ya...';
                 setTimeout(() => box.classList.remove('shake'), 400);
             }
         }
-
-        document.getElementById('inputPw').addEventListener('keypress', e => {
-            if (e.key === 'Enter') cekPassword();
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            if (sessionStorage.getItem('wandaka_unlocked') === 'true') {
-                document.getElementById('lockScreen').classList.add('hidden');
-            }
-        });
     </script>
 </body>
 </html>
