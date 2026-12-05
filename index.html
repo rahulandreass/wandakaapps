@@ -599,6 +599,29 @@
         .leaflet-tile-pane {
             filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7) !important;
         }
+        </style>
+        
+        <style>
+  /* BIAR HEADER NYATU SAMA STATUS BAR - FULL BLEED */
+  html, body {
+    background: #090d16 !important; /* <-- SAMAIN SAMA WARNA APP LU */
+    margin: 0 !important;
+    padding: 0 !important;
+    /* Biar kontennya naik sampe ke status bar */
+    padding-top: env(safe-area-inset-top, 0px) !important;
+  }
+  #app, .app-shell {
+    background: #090d16 !important; /* <-- SAMAIN JUGA */
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    margin-top: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  /* Biar header di dalem Wandaka lu juga ikut naik */
+  #app > div:first-child, .app-shell > div:first-child {
+    padding-top: env(safe-area-inset-top, 0px) !important;
+  }
     </style>
 </head>
 <body class="theme-cyan-purple">
