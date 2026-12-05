@@ -374,19 +374,20 @@
             padding: 0 !important;
             overflow: hidden !important;
             font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-frame) !important;
             background: var(--bg-frame) !important;
             color: var(--text-main);
+            transition: background-color 0.25s ease, background 0.25s ease;
         }
-        /* Header menyatu mulus (edge-to-edge / immersive) dengan status bar perangkat */
+
+        /* Header menyatu mulus (full edge-to-edge / immersive) dengan status bar perangkat */
         .app-main-header {
             padding-top: calc(env(safe-area-inset-top, 12px) + 0.65rem);
             padding-bottom: 0.85rem;
             padding-left: 1.15rem;
             padding-right: 1.15rem;
             min-height: calc(74px + env(safe-area-inset-top, 0px));
-            background: linear-gradient(180deg, var(--bg-frame) 74%, color-mix(in srgb, var(--bg-frame) 86%, transparent) 92%, transparent 100%);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            background: var(--bg-frame);
             border-bottom: none !important;
             box-shadow: none !important;
         }
@@ -429,15 +430,6 @@
             }
         }
 
-        /* Header proporsional & responsif dengan safe-area-inset-top */
-        .app-main-header {
-            padding-top: max(1rem, env(safe-area-inset-top));
-            padding-bottom: 1rem;
-            padding-left: 1.15rem;
-            padding-right: 1.15rem;
-            min-height: 76px;
-        }
-
         .header-avatar-lg {
             width: calc(3rem * var(--app-icon-scale));
             height: calc(3rem * var(--app-icon-scale));
@@ -454,10 +446,13 @@
             transition: transform 0.2s ease;
         }
 
-        /* Skala tombol navigasi bawah dinamis per halaman */
+        /* Skala tombol navigasi bawah dinamis per halaman & full menyatu dengan bg aplikasi */
         .bottom-nav-bar {
             padding-top: calc(0.45rem * var(--nav-btn-scale));
-            padding-bottom: max(calc(0.45rem * var(--nav-btn-scale)), env(safe-area-inset-bottom));
+            padding-bottom: calc(env(safe-area-inset-bottom, 12px) + calc(0.45rem * var(--nav-btn-scale)));
+            background: var(--bg-frame) !important;
+            border-top: none !important;
+            box-shadow: none !important;
         }
 
         .bottom-nav-btn {
@@ -1327,12 +1322,24 @@
                 const pInput = document.getElementById('settings-password-input');
                 const cInput = document.getElementById('settings-password-confirm');
                 if (pInput) pInput.value = '';
+                if (cInput) cInput.value = '';
+                showToast('Username & password diperbarui di server', 'shield-check');
+            } catch (_) {
+                showToast('Gagal memperbarui kredensial ke server', 'alert-circle');
+            }
+        }
+
         function syncMetaThemeColorWithFrame() {
             requestAnimationFrame(() => {
                 const frameBg = getComputedStyle(document.body).getPropertyValue('--bg-frame').trim() || '#090d16';
                 const metaTheme = document.getElementById('meta-theme-color') || document.querySelector('meta[name="theme-color"]');
                 if (metaTheme) metaTheme.setAttribute('content', frameBg);
                 document.documentElement.style.backgroundColor = frameBg;
+                document.documentElement.style.background = frameBg;
+                if (window.innerWidth < 800) {
+                    document.body.style.backgroundColor = frameBg;
+                    document.body.style.background = frameBg;
+                }
             });
         }
 
@@ -2672,6 +2679,7 @@
                     if (settings.theme && settings.theme !== appState.theme) {
                         appState.theme = settings.theme;
                         document.body.className = settings.theme;
+                        syncMetaThemeColorWithFrame();
                         saveSessionLocal();
                     }
                     if (settings.chatWallpaper) {
@@ -2695,6 +2703,7 @@
                     if (remoteTheme && remoteTheme !== appState.theme && COLOR_THEMES_20.some(t => t.id === remoteTheme)) {
                         appState.theme = remoteTheme;
                         document.body.className = remoteTheme;
+                        syncMetaThemeColorWithFrame();
                         saveSessionLocal();
                         if (appState.currentUser && appState.activeTab !== 'radar') renderApp();
                     }
@@ -5410,7 +5419,7 @@
             ];
 
             return `
-            <nav class="bottom-nav-bar border-t border-white/10 bg-[#070b14]/95 backdrop-blur-xl px-1.5 grid grid-cols-5 gap-1 shrink-0 z-40">
+            <nav class="bottom-nav-bar px-1.5 grid grid-cols-5 gap-1 shrink-0 z-40">
                 ${tabs.map(t => {
                     const active = appState.activeTab === t.id;
                     return `
