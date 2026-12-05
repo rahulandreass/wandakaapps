@@ -623,7 +623,40 @@
     padding-top: env(safe-area-inset-top, 0px) !important;
   }
     </style>
+
+
+<style>
+  /* CAT AREA STATUS BAR PAKE WARNA YANG SAMA */
+  html, body, #app, .app-shell {
+    background: #090d16 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .app-shell::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: env(safe-area-inset-top, 24px);
+    background: #090d16 !important;
+    z-index: 99999;
+  }
+  /* Header pertama di dalem Wandaka lu, tarik ke atas */
+  #app > div:first-child {
+    padding-top: env(safe-area-inset-top, 24px) !important;
+    margin-top: 0 !important;
+    background: #090d16 !important;
+    border-bottom: none !important;
+  }
+</style>
+
+
 </head>
+
+
+    
 <body class="theme-cyan-purple">
     <!-- Lock Screen Wandaka -->
     <div id="lockScreen">
