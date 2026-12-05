@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#090d16">
+    <meta id="meta-theme-color" name="theme-color" content="#090d16">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -374,12 +374,21 @@
             padding: 0 !important;
             overflow: hidden !important;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: #090d16 !important;
+            background: var(--bg-frame) !important;
             color: var(--text-main);
         }
-
-        .font-mono-tech {
-            font-family: 'JetBrains Mono', monospace;
+        /* Header menyatu mulus (edge-to-edge / immersive) dengan status bar perangkat */
+        .app-main-header {
+            padding-top: calc(env(safe-area-inset-top, 12px) + 0.65rem);
+            padding-bottom: 0.85rem;
+            padding-left: 1.15rem;
+            padding-right: 1.15rem;
+            min-height: calc(74px + env(safe-area-inset-top, 0px));
+            background: linear-gradient(180deg, var(--bg-frame) 74%, color-mix(in srgb, var(--bg-frame) 86%, transparent) 92%, transparent 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: none !important;
+            box-shadow: none !important;
         }
 
         #app, .app-shell {
@@ -599,64 +608,8 @@
         .leaflet-tile-pane {
             filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7) !important;
         }
-        </style>
-        
-        <style>
-  /* BIAR HEADER NYATU SAMA STATUS BAR - FULL BLEED */
-  html, body {
-    background: #090d16 !important; /* <-- SAMAIN SAMA WARNA APP LU */
-    margin: 0 !important;
-    padding: 0 !important;
-    /* Biar kontennya naik sampe ke status bar */
-    padding-top: env(safe-area-inset-top, 0px) !important;
-  }
-  #app, .app-shell {
-    background: #090d16 !important; /* <-- SAMAIN JUGA */
-    padding-top: env(safe-area-inset-top, 0px) !important;
-    margin-top: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-  }
-  /* Biar header di dalem Wandaka lu juga ikut naik */
-  #app > div:first-child, .app-shell > div:first-child {
-    padding-top: env(safe-area-inset-top, 0px) !important;
-  }
     </style>
-
-
-<style>
-  /* CAT AREA STATUS BAR PAKE WARNA YANG SAMA */
-  html, body, #app, .app-shell {
-    background: #090d16 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-  }
-  .app-shell::before {
-    content: "";
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: env(safe-area-inset-top, 24px);
-    background: #090d16 !important;
-    z-index: 99999;
-  }
-  /* Header pertama di dalem Wandaka lu, tarik ke atas */
-  #app > div:first-child {
-    padding-top: env(safe-area-inset-top, 24px) !important;
-    margin-top: 0 !important;
-    background: #090d16 !important;
-    border-bottom: none !important;
-  }
-</style>
-
-
 </head>
-
-
-    
 <body class="theme-cyan-purple">
     <!-- Lock Screen Wandaka -->
     <div id="lockScreen">
@@ -1374,19 +1327,19 @@
                 const pInput = document.getElementById('settings-password-input');
                 const cInput = document.getElementById('settings-password-confirm');
                 if (pInput) pInput.value = '';
-                if (cInput) cInput.value = '';
-
-                renderApp();
-                showToast('Username & password berhasil disimpan ke server!', 'shield-check');
-            } catch (err) {
-                console.error('Gagal update kredensial:', err);
-                showToast('Gagal menyimpan ke server. Periksa koneksi internet.', 'alert-circle');
-            }
+        function syncMetaThemeColorWithFrame() {
+            requestAnimationFrame(() => {
+                const frameBg = getComputedStyle(document.body).getPropertyValue('--bg-frame').trim() || '#090d16';
+                const metaTheme = document.getElementById('meta-theme-color') || document.querySelector('meta[name="theme-color"]');
+                if (metaTheme) metaTheme.setAttribute('content', frameBg);
+                document.documentElement.style.backgroundColor = frameBg;
+            });
         }
 
         function setAppTheme(themeClass) {
             appState.theme = themeClass;
             document.body.className = themeClass;
+            syncMetaThemeColorWithFrame();
             saveSessionLocal();
             applyUiScalePreferences(appState.fontScale, appState.iconScale, appState.navButtonScale, true, true);
             const dbRef = initFirebaseRealtimeEngine();
@@ -2843,7 +2796,7 @@
 
             return `
             <div id="realtrack-scroll-container" class="flex-1 overflow-y-auto no-scrollbar fade-in pb-4">
-                <header class="app-main-header border-b border-white/10 bg-slate-950/65 backdrop-blur-xl flex items-center justify-between gap-3 sticky top-0 z-30">
+                <header class="app-main-header flex items-center justify-between gap-3 sticky top-0 z-30">
                     <div class="flex items-center gap-3 min-w-0">
                         <img data-profile-avatar="${me.id}" src="${me.avatar}" onclick="openProfileMenu('${me.id}')" role="button" title="Kelola foto profil" alt="${me.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ring-cyan-400 shrink-0 cursor-pointer shadow-lg">
                         <div class="min-w-0">
@@ -3769,7 +3722,7 @@
 
             return `
             <div class="flex-1 flex flex-col overflow-hidden fade-in">
-                <header class="app-main-header border-b border-white/10 flex items-center justify-between gap-3 shrink-0 bg-slate-950/65 backdrop-blur-xl">
+                <header class="app-main-header flex items-center justify-between gap-3 shrink-0 sticky top-0 z-30">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="relative shrink-0">
                             <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openProfileMenu('${partner.id}')" role="button" alt="${partner.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ${isPartnerOnline ? 'ring-emerald-400' : 'ring-slate-500'} cursor-pointer shadow-lg">
@@ -4261,7 +4214,7 @@
             const partner = getPartner();
             return `
             <div class="flex-1 flex flex-col overflow-hidden fade-in">
-                <header class="app-main-header border-b border-white/10 flex items-center justify-between gap-3 shrink-0 bg-slate-950/65 backdrop-blur-xl">
+                <header class="app-main-header flex items-center justify-between gap-3 shrink-0 sticky top-0 z-30">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="header-avatar-lg rounded-2xl overflow-hidden shrink-0 shadow-lg ring-1 ring-cyan-300/40 bg-[#17133f]">
                             <img src="Rahul AI.png" alt="Rahul AI" class="w-full h-full object-cover" />
@@ -4787,7 +4740,7 @@
 
             return `
             <div class="flex-1 overflow-y-auto no-scrollbar fade-in pb-4">
-                <header class="app-main-header border-b border-white/10 bg-slate-950/65 backdrop-blur-xl flex items-center justify-between gap-3 sticky top-0 z-30">
+                <header class="app-main-header flex items-center justify-between gap-3 sticky top-0 z-30">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="header-avatar-lg rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shrink-0 shadow-lg">
                             <i data-lucide="phone-call" class="w-6 h-6"></i>
@@ -5331,7 +5284,7 @@
 
             return `
             <div class="flex-1 overflow-y-auto no-scrollbar fade-in pb-4">
-                <header class="app-main-header border-b border-white/10 bg-slate-950/65 backdrop-blur-xl flex items-center justify-between gap-3 sticky top-0 z-30">
+                <header class="app-main-header flex items-center justify-between gap-3 sticky top-0 z-30">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="header-avatar-lg rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shrink-0 shadow-lg">
                             <i data-lucide="heart" class="w-6 h-6"></i>
@@ -5669,6 +5622,7 @@
             } catch (_) {}
 
             document.body.className = appState.theme;
+            syncMetaThemeColorWithFrame();
             loadRahulFromRTDB();
 
             if (appState.currentUser) {
