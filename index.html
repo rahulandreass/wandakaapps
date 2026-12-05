@@ -923,7 +923,7 @@
                 blurPx: 0
             },
             settingsModalOpen: false,
-            activeSettingsSection: 'menu', // 'menu' | 'font_icon' | 'nav_size' | 'color_mode' | 'chat_wallpaper' | 'security'
+            activeSettingsSection: 'menu', // 'menu' | 'font_icon' | 'nav_size' | 'color_mode' | 'chat_wallpaper' | 'permissions' | 'security'
             relationshipStartDate: '2026-11-03',
             searchQuery: '',
             selectedDestination: null,
@@ -4798,6 +4798,97 @@
             showToast('Catatan cinta ditempel ke papan', 'heart');
         }
 
+        async function requestDevicePermissionFromSettings(permType) {
+            const me = getMe();
+            const uid = appState.currentUser;
+            if (!me || !uid) return;
+            me.permissions = me.permissions || { location: 'prompt', microphone: 'prompt', camera: 'prompt', notifications: 'prompt' };
+
+            try {
+                if (permType === 'location') {
+                    if (!navigator.geolocation) {
+                        showToast('Perangkat tidak mendukung GPS', 'alert-circle');
+                        return;
+                    }
+                    navigator.geolocation.getCurrentPosition(
+                        () => {
+                            me.permissions.location = 'granted';
+                            startRealTrackLocationWatch();
+                            saveUserSettings(uid, { permissions: me.permissions });
+                            renderApp();
+                            showToast('Izin Lokasi GPS aktif!', 'map-pin');
+                        },
+                        () => {
+                            me.permissions.location = 'denied';
+                            saveUserSettings(uid, { permissions: me.permissions });
+                            renderApp();
+                            showToast('Izin Lokasi GPS ditolak browser', 'alert-circle');
+                        },
+                        { enableHighAccuracy: true, timeout: 10000 }
+                    );
+                    return;
+                }
+
+                if (permType === 'microphone') {
+                    if (!navigator.mediaDevices?.getUserMedia) {
+                        showToast('Mikrofon tidak didukung browser', 'alert-circle');
+                        return;
+                    }
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    stream.getTracks().forEach(t => t.stop());
+                    me.permissions.microphone = 'granted';
+                    await saveUserSettings(uid, { permissions: me.permissions });
+                    renderApp();
+                    showToast('Izin Mikrofon diaktifkan!', 'mic');
+                    return;
+                }
+
+                if (permType === 'camera') {
+                    if (!navigator.mediaDevices?.getUserMedia) {
+                        showToast('Kamera tidak didukung browser', 'alert-circle');
+                        return;
+                    }
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    stream.getTracks().forEach(t => t.stop());
+                    me.permissions.camera = 'granted';
+                    await saveUserSettings(uid, { permissions: me.permissions });
+                    renderApp();
+                    showToast('Izin Kamera diaktifkan!', 'video');
+                    return;
+                }
+
+                if (permType === 'notifications') {
+                    if (typeof Notification === 'undefined') {
+                        showToast('Notifikasi tidak didukung browser ini', 'alert-circle');
+                        return;
+                    }
+                    const res = await Notification.requestPermission();
+                    me.permissions.notifications = res;
+                    await saveUserSettings(uid, { permissions: me.permissions });
+                    renderApp();
+                    showToast(
+                        res === 'granted' ? 'Izin Notifikasi aktif!' : 'Izin Notifikasi ditolak',
+                        res === 'granted' ? 'bell' : 'bell-off'
+                    );
+                }
+            } catch (_) {
+                me.permissions[permType] = 'denied';
+                await saveUserSettings(uid, { permissions: me.permissions });
+                renderApp();
+                showToast(`Izin ${permType} ditolak atau diblokir`, 'alert-circle');
+            }
+        }
+
+        function setAppLanguageSetting(langCode) {
+            const uid = appState.currentUser;
+            appState.language = langCode || 'id-ID';
+            if (uid) {
+                saveUserSettings(uid, { language: appState.language });
+            }
+            renderApp();
+            showToast(`Bahasa aplikasi diubah ke ${appState.language === 'en-US' ? 'English (US)' : 'Bahasa Indonesia'}`, 'globe');
+        }
+
         function renderSettingsModalOverlay() {
             if (!appState.settingsModalOpen) return '';
             const me = getMe();
@@ -4812,6 +4903,7 @@
                 nav_size: { title: 'Ukuran Tombol Halaman', sub: 'Sesuaikan tinggi & ukuran ikon tombol navigasi bawah' },
                 color_mode: { title: 'Mode Warna (20 Tema)', sub: 'Tersinkronisasi otomatis ke server untuk pasangan' },
                 chat_wallpaper: { title: 'Wallpaper Latar Belakang Chat', sub: 'Pilih tema ruang obrolan atau unggah foto sendiri' },
+                permissions: { title: 'Izin Perangkat & Bahasa', sub: 'Kelola izin GPS, mikrofon, kamera, notifikasi & bahasa' },
                 security: { title: 'Keamanan & Kredensial', sub: 'Ubah username & password permanen di server' }
             };
             const headerMeta = sectionTitles[sec] || sectionTitles.menu;
@@ -4868,6 +4960,19 @@
                             <div class="min-w-0">
                                 <div class="text-xs font-extrabold">Wallpaper Latar Belakang Chat</div>
                                 <div class="text-[10px] opacity-65 truncate">${appState.chatWallpaper?.presetId === 'custom' && appState.chatWallpaper?.customImageUrl ? 'Foto Kustom Galeri' : escapeHtml((CHAT_WALLPAPER_PRESETS.find(p => p.id === appState.chatWallpaper?.presetId) || CHAT_WALLPAPER_PRESETS[0]).name)}</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+                    </button>
+
+                    <button type="button" onclick="selectSettingsSection('permissions')" class="w-full input-surface hover:border-amber-400/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold">Izin Perangkat & Bahasa</div>
+                                <div class="text-[10px] opacity-65 truncate">GPS, Mikrofon, Kamera, Notifikasi • ${appState.language === 'en-US' ? 'English' : 'Indonesia'}</div>
                             </div>
                         </div>
                         <i data-lucide="chevron-right" class="w-4 h-4 opacity-60 shrink-0"></i>
@@ -5054,6 +5159,57 @@
                             </div>
                             <input type="range" min="0" max="16" step="1" value="${wp.blurPx}" oninput="handleLiveWallpaperBlur(this.value)" onchange="commitWallpaperBlur(this.value)" class="wandaka-slider">
                         </div>
+                    </div>
+                </div>
+                `;
+            } else if (sec === 'permissions') {
+                const perms = me.permissions || { location: 'prompt', microphone: 'prompt', camera: 'prompt', notifications: 'prompt' };
+                const permItems = [
+                    { key: 'location', label: 'Lokasi GPS RealTrack', desc: 'Pelacakan koordinat & rute langsung', icon: 'map-pin', color: 'text-emerald-300' },
+                    { key: 'microphone', label: 'Mikrofon & Voice Note', desc: 'Rekam pesan suara & panggilan audio', icon: 'mic', color: 'text-cyan-300' },
+                    { key: 'camera', label: 'Kamera & Video Call', desc: 'Panggilan video WebRTC langsung', icon: 'video', color: 'text-purple-300' },
+                    { key: 'notifications', label: 'Notifikasi Aplikasi', desc: 'Peringatan pesan & panggilan masuk', icon: 'bell', color: 'text-amber-300' }
+                ];
+                bodyContentHtml = `
+                <div class="space-y-3.5">
+                    <div class="input-surface rounded-2xl p-3 space-y-2">
+                        <div class="text-xs font-extrabold flex items-center gap-1.5">
+                            <i data-lucide="globe" class="w-4 h-4 text-cyan-300"></i>
+                            <span>Bahasa Aplikasi</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="setAppLanguageSetting('id-ID')" class="py-2 px-3 rounded-xl text-[11px] font-extrabold transition ${appState.language !== 'en-US' ? 'rgb-btn-gradient text-white shadow' : 'bg-white/5 hover:bg-white/10'}">
+                                🇮🇩 Indonesia
+                            </button>
+                            <button type="button" onclick="setAppLanguageSetting('en-US')" class="py-2 px-3 rounded-xl text-[11px] font-extrabold transition ${appState.language === 'en-US' ? 'rgb-btn-gradient text-white shadow' : 'bg-white/5 hover:bg-white/10'}">
+                                🇺🇸 English
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-extrabold opacity-80 px-0.5">Status Izin Perangkat</div>
+                        ${permItems.map(item => {
+                            const status = perms[item.key] || 'prompt';
+                            const isGranted = status === 'granted';
+                            const isDenied = status === 'denied';
+                            return `
+                                <div class="input-surface rounded-2xl p-3 flex items-center justify-between gap-2.5">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <div class="w-9 h-9 rounded-xl bg-white/5 ${item.color} flex items-center justify-center shrink-0">
+                                            <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-extrabold truncate">${escapeHtml(item.label)}</div>
+                                            <div class="text-[10px] opacity-65 truncate">${escapeHtml(item.desc)}</div>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="requestDevicePermissionFromSettings('${item.key}')" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold transition ${isGranted ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : isDenied ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'rgb-btn-gradient text-white shadow'}">
+                                        ${isGranted ? 'Diizinkan' : isDenied ? 'Ditolak' : 'Izinkan'}
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
                 </div>
                 `;
