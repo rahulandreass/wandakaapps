@@ -310,6 +310,16 @@
       
     }
   }
+/* BIAR LONG-PRESS JARI KEDETEKSI, BUKAN DIAMBIL HP */
+  .chat-bubble-me, .chat-bubble-partner, [data-msg-id], [onclick*="select"], [onclick*="Chat"] {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+        
 </style>
 
 
@@ -5215,5 +5225,65 @@ ${activeReplyTarget ? `
   }
   document.getElementById("inputPw").addEventListener("keypress", function(e){ if(e.key==="Enter") cekPassword(); });
 </script>
+
+<script>
+  // LONG-PRESS BUAT JARI - TEMPEL DI SINI
+  let longPressTimer = null;
+  let longPressTarget = null;
+  let isLongPress = false;
+
+  function startLongPress(e, el) {
+    isLongPress = false;
+    longPressTarget = el;
+    // 500ms = setengah detik, sama kayak mouse lu
+    longPressTimer = setTimeout(() => {
+      isLongPress = true;
+      // Getar dikit biar kerasa kayak di WA
+      if (navigator.vibrate) navigator.vibrate(50);
+      // Panggil fungsi select yang udah ada di Wandaka lu
+      // Coba semua nama fungsi yang mungkin lu pake
+      if (typeof toggleSelectMode === 'function') toggleSelectMode();
+      if (typeof enterSelectMode === 'function') enterSelectMode();
+      // Kalo lu pake onclick di bubble-nya, kita klik manual
+      if (el) {
+        const msgId = el.getAttribute('data-msg-id') || el.dataset?.msgId || el.id;
+        if (msgId && typeof selectChatMessage === 'function') selectChatMessage(msgId);
+        // Kalo fungsi lu namanya lain, panggil contextmenu-nya
+        el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, view: window }));
+      }
+    }, 500);
+  }
+
+  function cancelLongPress() {
+    if (longPressTimer) clearTimeout(longPressTimer);
+    longPressTimer = null;
+  }
+
+  // Pasang ke semua bubble chat
+  document.addEventListener('touchstart', (e) => {
+    const bubble = e.target.closest('.chat-bubble-me, .chat-bubble-partner, [data-msg-id], [class*="bubble"]');
+    if (!bubble) return;
+    startLongPress(e, bubble);
+  }, { passive: true });
+
+  document.addEventListener('touchmove', cancelLongPress, { passive: true });
+  document.addEventListener('touchend', () => {
+    cancelLongPress();
+    // Biar habis long-press, gak ke-trigger jadi klik biasa
+    if (isLongPress) {
+      setTimeout(() => { isLongPress = false; }, 100);
+    }
+  }, { passive: true });
+
+  // Matikan menu bawaan HP pas long-press di chat
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.chat-bubble-me, .chat-bubble-partner, [data-msg-id]')) {
+      e.preventDefault();
+    }
+  });
+</script>
+
+
+    
 </body>
 </html>
