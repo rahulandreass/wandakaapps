@@ -452,6 +452,42 @@
             background: #f8fafc !important;
         }
 
+        /* Bottom sheet Ruang Kita: tetap berada di dalam area konten, tidak menimpa navigasi bawah/header aplikasi. */
+        .kita-realtrack-sheet { background:rgba(9,13,22,.94); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); border-top:1px solid rgba(255,255,255,.14); box-shadow:0 -14px 38px rgba(2,6,23,.72); transition:height .28s cubic-bezier(.22,1,.36,1); will-change:height; max-height:100%; min-height:0; }
+        .kita-realtrack-sheet.dragging { transition:none!important; }
+        #kita-bottom-sheet > div:last-child { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:max(2rem, env(safe-area-inset-bottom, 0px)); }
+        .kita-photo-frame { position:relative; min-width:0; overflow:hidden; background:#111827; }
+        .kita-photo-frame img { width:100%; height:100%; object-fit:cover; display:block; }
+        /* Area Ruang Kita mengisi ruang sampai tepat di atas bottom navigation.
+           Bottom sheet menempel pada batas bawah area ini agar tidak terpotong. */
+        #kita-fullscreen-wrapper { flex:1 1 0%; min-height:0; height:auto; max-height:none; }
+        #kita-fullscreen-wrapper > .grid { grid-template-rows:minmax(0,1fr); }
+        .kita-romantic-frame { min-height:0; padding:5px; border-radius:24px; background:linear-gradient(135deg,#f9a8d4,#fef3c7 28%,#c084fc 58%,#f472b6); box-shadow:0 0 0 1px rgba(255,255,255,.35),0 12px 32px rgba(236,72,153,.22); }
+        .kita-romantic-inner { position:relative; height:100%; min-height:0; overflow:hidden; border-radius:20px; border:1px solid rgba(255,255,255,.55); background:#170d1b; }
+        .kita-romantic-inner:after { content:'♥  ✦  ♥'; position:absolute; top:9px; left:0; right:0; text-align:center; color:rgba(255,226,239,.9); font-size:12px; letter-spacing:8px; text-shadow:0 2px 8px #9d174d; pointer-events:none; }
+        /* Jantung berdetak dengan pancaran merah muda tepat di tengah setiap foto Ruang Kita. */
+        :root { --kita-heart-color:#fb285f; --kita-heart-glow:#ec4899; --realtrack-dot-color:#06b6d4; }
+        .kita-heart-beat { position:absolute; z-index:2; left:50%; top:50%; width:58px; height:58px; transform:translate(-50%,-50%); display:grid; place-items:center; pointer-events:none; }
+        .kita-heart-beat::before, .kita-heart-beat::after { content:''; position:absolute; inset:4px; border:2px solid color-mix(in srgb, var(--kita-heart-color) 78%, white); border-radius:50%; box-shadow:0 0 18px var(--kita-heart-glow), inset 0 0 14px var(--kita-heart-color); animation:kitaHeartWave 2s ease-out infinite; }
+        .kita-heart-beat::after { animation-delay:1s; }
+        .kita-heart-beat span { position:relative; z-index:1; color:var(--kita-heart-color); font-size:35px; line-height:1; text-shadow:0 0 7px #fff, 0 0 15px var(--kita-heart-color), 0 0 30px var(--kita-heart-glow); animation:kitaHeartPulse .95s ease-in-out infinite; }
+        @keyframes kitaHeartPulse { 0%,100% { transform:scale(.88); } 18% { transform:scale(1.18); } 34% { transform:scale(.98); } 52% { transform:scale(1.12); } 70% { transform:scale(.92); } }
+        @keyframes kitaHeartWave { 0% { transform:scale(.45); opacity:.85; } 100% { transform:scale(2.15); opacity:0; } }
+        @media (prefers-reduced-motion:reduce) { .kita-heart-beat::before,.kita-heart-beat::after,.kita-heart-beat span { animation:none; } .kita-heart-beat::before { opacity:.45; transform:scale(1.25); } }
+        .kita-upload-badge { position:absolute; right:9px; bottom:9px; z-index:3; border:1px solid rgba(255,255,255,.35); background:rgba(15,23,42,.78); backdrop-filter:blur(10px); }
+
+        /* Titik pengguna selalu bulat sempurna; animasi hanya memperbesar gelombang di luar lingkaran. */
+        .realtrack-user-marker { position:relative; display:block; width:46px!important; height:46px!important; min-width:46px; min-height:46px; max-width:46px; max-height:46px; aspect-ratio:1/1; flex:0 0 46px; box-sizing:border-box; }
+        .realtrack-user-marker::before,.realtrack-user-marker::after { content:""; position:absolute; left:0; top:0; width:46px; height:46px; box-sizing:border-box; border:2px solid var(--realtrack-dot-color); border-radius:50%; box-shadow:0 0 12px var(--realtrack-dot-color); animation:realtrackDotWave 1.8s ease-out infinite; pointer-events:none; }
+        .realtrack-user-marker::after { animation-delay:.9s; }
+        .realtrack-user-marker img { position:absolute; z-index:1; left:5px; top:5px; display:block; width:36px!important; height:36px!important; min-width:36px; min-height:36px; max-width:36px; max-height:36px; aspect-ratio:1/1; box-sizing:border-box; border-radius:50%!important; border:3px solid var(--realtrack-dot-color); object-fit:cover; object-position:center; box-shadow:0 0 12px var(--realtrack-dot-color); }
+        @keyframes realtrackDotWave { 0%{transform:scale(.72);opacity:.9} 100%{transform:scale(1.8);opacity:0} }
+        .call-speaking-indicator { position:relative; width:112px; height:112px; display:grid; place-items:center; }
+        .call-speaking-indicator::before,.call-speaking-indicator::after { content:""; position:absolute; inset:0; border:3px solid #22c55e; border-radius:50%; opacity:0; transform:scale(.88); pointer-events:none; }
+        .call-speaking-indicator.is-speaking::before { animation:callVoicePulse .72s ease-out infinite; }
+        .call-speaking-indicator.is-speaking::after { animation:callVoicePulse .72s ease-out .36s infinite; }
+        .call-speaking-indicator img { width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(34,197,94,.25); }
+        @keyframes callVoicePulse { 0%{opacity:.95;transform:scale(.9);box-shadow:0 0 10px #22c55e} 100%{opacity:0;transform:scale(1.55);box-shadow:0 0 28px #22c55e} }
         /* Bottom Sheet RealTrack Fullscreen Map */
         .realtrack-sheet {
             background: rgba(9, 13, 22, 0.88);
@@ -472,7 +508,22 @@
         .poi-map-control{background:rgba(8,15,30,.92);color:#e2e8f0;border:1px solid rgba(103,232,249,.35);backdrop-filter:blur(12px)}
         .poi-map-control.active{background:rgba(8,145,178,.92);border-color:#67e8f9}
     </style>
-</head>
+<style id="wandaka-call-pip-styles">
+#call-modal.call-minimized{inset:auto!important;left:auto!important;right:14px!important;bottom:88px!important;top:auto!important;width:min(270px,72vw)!important;height:190px!important;padding:0!important;border:1px solid rgba(103,232,249,.55);border-radius:20px;overflow:hidden;display:block!important;background:#07111f!important;box-shadow:0 18px 55px rgba(0,0,0,.55);z-index:100010!important;}
+#call-modal.call-minimized>*:not(#call-remote-video):not(#call-local-video):not(.call-mini-restore){display:none!important}
+#call-modal.call-minimized #call-remote-video{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:1!important}
+#call-modal.call-minimized #call-self-pip{display:block!important;position:absolute!important;right:9px!important;top:9px!important;left:auto!important;bottom:auto!important;width:68px!important;height:90px!important;z-index:4!important;border:2px solid #67e8f9;border-radius:12px;overflow:hidden}
+#call-modal.call-minimized #call-local-video{display:block!important;position:absolute!important;right:9px!important;top:9px!important;left:auto!important;bottom:auto!important;width:68px!important;height:90px!important;z-index:4!important;border:2px solid #67e8f9;border-radius:12px;object-fit:cover!important}
+.call-mini-restore{display:none;position:absolute;z-index:8;left:8px;top:8px;padding:7px 10px;border-radius:999px;background:rgba(4,12,25,.82);color:white;font-size:11px;font-weight:800;border:1px solid rgba(255,255,255,.25)}
+#call-modal.call-minimized .call-mini-restore{display:block!important}
+#call-modal .call-self-pip{position:absolute;right:18px;top:76px;width:112px;height:150px;z-index:30;border:2px solid rgba(103,232,249,.9);border-radius:17px;overflow:hidden;background:#0f172a;box-shadow:0 10px 30px rgba(0,0,0,.45);touch-action:none;cursor:grab}
+#call-modal .call-self-pip video{width:100%;height:100%;object-fit:cover;display:block}
+#call-modal .call-self-pip .pip-hint{position:absolute;bottom:4px;left:4px;right:4px;text-align:center;font-size:9px;font-weight:800;color:white;background:rgba(0,0,0,.55);padding:3px;border-radius:8px;pointer-events:none}
+#call-modal.call-video-swapped #call-remote-video{position:absolute!important;right:18px!important;top:76px!important;left:auto!important;bottom:auto!important;width:112px!important;height:150px!important;z-index:31!important;border:2px solid rgba(103,232,249,.9);border-radius:17px;object-fit:cover!important;cursor:pointer}
+#call-modal.call-video-swapped .call-self-pip{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;border-radius:0!important;z-index:1!important;box-shadow:none!important}
+#call-modal.call-video-swapped .call-self-pip video{object-fit:cover}
+#call-modal.call-video-swapped #call-remote-video{display:block!important}
+</style></head>
 <body class="theme-cyan-purple">
     <!-- Lock Screen Wandaka -->
     <div id="lockScreen">
@@ -529,6 +580,10 @@
         let profileAvatarListeners = {};
         let profileNameListeners = {};
         let activeProfileViewerUid = null;
+        let boundKitaPhotosRealtime = false;
+        let boundVisualEffectsUserId = null;
+        let boundCallHistoryUserId = null;
+        let visualEffectsWriteTimer = null;
 
         let webrtcPeerConnection = null;
         let webrtcLocalStream = null;
@@ -544,6 +599,9 @@
         let callFacingMode = 'user';
         let activeCallReturnTab = 'chat';
         let boundCallUserId = null;
+        let isCallMinimized = false;
+        let isCallVideoSwapped = false;
+        let callPipDragBound = false;
 
         let mediaRecorderInstance = null;
         let recordedAudioChunks = [];
@@ -837,6 +895,8 @@
             currentUser: null,
             activeTab: 'radar',
             theme: 'theme-cyan-purple',
+            heartEffectColor: '#fb285f',
+            mapUserDotColor: '#06b6d4',
             language: 'id-ID',
             fontScale: 1,
             iconScale: 1,
@@ -844,6 +904,7 @@
             settingsModalOpen: false,
             activeSettingsSection: 'menu',
             relationshipStartDate: '2026-11-03',
+            kitaPhotos: { photo1: '', photo2: '', updatedAt: 0 },
             searchQuery: '',
             selectedDestination: null,
             routeSimulated: false,
@@ -1135,6 +1196,98 @@
         function updateNavButtonScaleSetting(scaleVal) {
             applyUiScalePreferences(appState.fontScale, appState.iconScale, scaleVal, true, false);
             renderApp();
+        }
+
+        const EFFECT_COLOR_OPTIONS = [
+            {name:'Merah',value:'#ef4444'},{name:'Pink',value:'#ec4899'},{name:'Ungu',value:'#a855f7'},
+            {name:'Biru',value:'#3b82f6'},{name:'Cyan',value:'#06b6d4'},{name:'Hijau',value:'#22c55e'},
+            {name:'Lime',value:'#84cc16'},{name:'Oranye',value:'#f97316'},{name:'Emas',value:'#eab308'},{name:'Putih',value:'#f8fafc'}
+        ];
+        function applyVisualEffectPreferences() {
+            const root = document.documentElement;
+            const heart = EFFECT_COLOR_OPTIONS.find(c => c.value === appState.heartEffectColor) || EFFECT_COLOR_OPTIONS[0];
+            const dot = EFFECT_COLOR_OPTIONS.find(c => c.value === appState.mapUserDotColor) || EFFECT_COLOR_OPTIONS[4];
+            root.style.setProperty('--kita-heart-color', heart.value);
+            root.style.setProperty('--kita-heart-glow', heart.value);
+            root.style.setProperty('--realtrack-dot-color', dot.value);
+            try { localStorage.setItem('wandaka_visual_effect_preferences', JSON.stringify({heart:heart.value,dot:dot.value})); } catch (_) {}
+            if (typeof updateLiveMapMarkers === 'function' && isLeafletMapReady()) updateLiveMapMarkers();
+        }
+        function persistVisualEffectPreferencesToFirebase() {
+            const uid = appState.currentUser;
+            const db = initFirebaseRealtimeEngine();
+            if (!uid || !db) return;
+            clearTimeout(visualEffectsWriteTimer);
+            visualEffectsWriteTimer = setTimeout(() => {
+                db.ref(`users/${uid}/settings/visualEffects`).update({
+                    heartEffectColor: appState.heartEffectColor,
+                    mapUserDotColor: appState.mapUserDotColor,
+                    updatedAt: firebase.database.ServerValue.TIMESTAMP
+                }).catch(err => console.warn('Gagal menyimpan warna efek ke Firebase:', err));
+            }, 180);
+        }
+        function bindVisualEffectPreferencesRealtime(uid) {
+            const db = initFirebaseRealtimeEngine();
+            if (!db || !uid || boundVisualEffectsUserId === uid) return;
+            if (boundVisualEffectsUserId) db.ref(`users/${boundVisualEffectsUserId}/settings/visualEffects`).off();
+            boundVisualEffectsUserId = uid;
+            db.ref(`users/${uid}/settings/visualEffects`).on('value', snap => {
+                const saved = snap.val();
+                if (!saved) { persistVisualEffectPreferencesToFirebase(); return; }
+                let changed = false;
+                if (EFFECT_COLOR_OPTIONS.some(c => c.value === saved.heartEffectColor) && appState.heartEffectColor !== saved.heartEffectColor) { appState.heartEffectColor = saved.heartEffectColor; changed = true; }
+                if (EFFECT_COLOR_OPTIONS.some(c => c.value === saved.mapUserDotColor) && appState.mapUserDotColor !== saved.mapUserDotColor) { appState.mapUserDotColor = saved.mapUserDotColor; changed = true; }
+                if (changed) { applyVisualEffectPreferences(); if (appState.currentUser === uid && appState.settingsModalOpen) renderApp(); }
+            });
+        }
+        function setVisualEffectColor(kind, color) {
+            if (!EFFECT_COLOR_OPTIONS.some(c => c.value === color)) return;
+            if (kind === 'heart') appState.heartEffectColor = color;
+            else if (kind === 'dot') appState.mapUserDotColor = color;
+            else return;
+            applyVisualEffectPreferences();
+            persistVisualEffectPreferencesToFirebase();
+            renderApp();
+        }
+        function loadVisualEffectPreferences() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('wandaka_visual_effect_preferences') || '{}');
+                if (EFFECT_COLOR_OPTIONS.some(c => c.value === saved.heart)) appState.heartEffectColor = saved.heart;
+                if (EFFECT_COLOR_OPTIONS.some(c => c.value === saved.dot)) appState.mapUserDotColor = saved.dot;
+            } catch (_) {}
+            applyVisualEffectPreferences();
+        }
+        let callVoiceAnalyser = null, callVoiceAnalyserFrame = 0, callVoiceAudioContext = null;
+        function startCallVoiceDetection() {
+            stopCallVoiceDetection();
+            if (!webrtcLocalStream || isCallMuted) return;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            try {
+                callVoiceAudioContext = new AudioCtx();
+                const source = callVoiceAudioContext.createMediaStreamSource(webrtcLocalStream);
+                callVoiceAnalyser = callVoiceAudioContext.createAnalyser();
+                callVoiceAnalyser.fftSize = 512;
+                source.connect(callVoiceAnalyser);
+                const data = new Uint8Array(callVoiceAnalyser.frequencyBinCount);
+                const tick = () => {
+                    if (!callVoiceAnalyser || !activeCallSession) return;
+                    callVoiceAnalyser.getByteTimeDomainData(data);
+                    let sum = 0; for (let i=0;i<data.length;i++) { const v=(data[i]-128)/128; sum += v*v; }
+                    const rms = Math.sqrt(sum/data.length);
+                    const indicator = document.getElementById('call-speaking-indicator');
+                    if (indicator) indicator.classList.toggle('is-speaking', rms > 0.025 && !isCallMuted);
+                    callVoiceAnalyserFrame = requestAnimationFrame(tick);
+                };
+                if (callVoiceAudioContext.state === 'suspended') callVoiceAudioContext.resume().catch(()=>{});
+                tick();
+            } catch (_) { stopCallVoiceDetection(); }
+        }
+        function stopCallVoiceDetection() {
+            if (callVoiceAnalyserFrame) cancelAnimationFrame(callVoiceAnalyserFrame);
+            callVoiceAnalyserFrame = 0; callVoiceAnalyser = null;
+            if (callVoiceAudioContext) { try { callVoiceAudioContext.close(); } catch (_) {} callVoiceAudioContext = null; }
+            document.getElementById('call-speaking-indicator')?.classList.remove('is-speaking');
         }
 
         function openSettingsModal(section = 'menu') {
@@ -2011,8 +2164,8 @@
                         window._meMarker = L.marker([me.device.lat, me.device.lng], {
                             icon: L.divIcon({
                                 className: '',
-                                html: `<img data-profile-avatar="${me.id}" src="${me.avatar}" style="width:38px;height:38px;border-radius:50%;border:3px solid #06b6d4;object-fit:cover">`,
-                                iconSize: [38, 38]
+                                html: `<div class="realtrack-user-marker"><img data-profile-avatar="${me.id}" src="${me.avatar}"></div>`,
+                                iconSize: [46, 46], iconAnchor: [23, 23]
                             })
                         }).addTo(currentMap);
                     } else {
@@ -2025,8 +2178,8 @@
                         window._partnerMarker = L.marker([partner.device.lat, partner.device.lng], {
                             icon: L.divIcon({
                                 className: '',
-                                html: `<img data-profile-avatar="${partner.id}" src="${partner.avatar}" style="width:38px;height:38px;border-radius:50%;border:3px solid #ec4899;object-fit:cover">`,
-                                iconSize: [38, 38]
+                                html: `<div class="realtrack-user-marker" style="--realtrack-dot-color:#ec4899"><img data-profile-avatar="${partner.id}" src="${partner.avatar}"></div>`,
+                                iconSize: [46, 46], iconAnchor: [23, 23]
                             })
                         }).addTo(currentMap);
                     } else {
@@ -2085,6 +2238,21 @@
             if (syncNow) syncUserDeviceAndLocationToFirebase(userId);
         }
 
+        function refreshLiveGpsStatusLabels() {
+            const me = getMe();
+            const partner = getPartner();
+            const own = document.getElementById('own-live-gps-status');
+            const other = document.getElementById('partner-live-gps-status');
+            if (own && me) {
+                own.textContent = me.device?.locationSharing ? '● LIVE GPS SAYA AKTIF' : '● LIVE GPS SAYA TIDAK AKTIF';
+                own.className = `text-[9px] mt-1 ${me.device?.locationSharing ? 'text-emerald-300' : 'text-amber-300'}`;
+            }
+            if (other && partner) {
+                other.textContent = `${partner.displayName}: ${partner.device?.locationSharing ? '● LIVE GPS AKTIF' : '● LIVE GPS TIDAK AKTIF'}`;
+                other.className = `text-[9px] mt-1 ${partner.device?.locationSharing ? 'text-emerald-300' : 'text-amber-300'}`;
+            }
+        }
+
         function syncUserDeviceAndLocationToFirebase(userId) {
             const acc = ACCOUNTS[userId];
             if (!acc || !acc.device) return;
@@ -2094,7 +2262,6 @@
             const dev = acc.device;
             const netInfo = getNetworkConnectionInfo(dev);
             const payload = {
-                displayName: acc.displayName,
                 lat: typeof dev.lat === 'number' ? dev.lat : null,
                 lng: typeof dev.lng === 'number' ? dev.lng : null,
                 speed: dev.speed || '0 km/j',
@@ -2114,11 +2281,6 @@
                 networkOnline: netInfo.isOnline,
                 networkStatusLabel: netInfo.statusText,
                 ping: dev.ping || null,
-                model: dev.model || null,
-                os: dev.os || null,
-                deviceInfo: dev.deviceInfo || null,
-                deviceInfoUpdatedAt: firebase.database.ServerValue.TIMESTAMP,
-                customName: dev.customName || null,
                 street: dev.street || '',
                 building: dev.building || '',
                 buildingDetail: dev.buildingDetail || '',
@@ -2150,10 +2312,6 @@
                 networkOnline: payload.networkOnline,
                 networkStatusLabel: payload.networkStatusLabel,
                 ping: payload.ping,
-                model: payload.model,
-                os: payload.os,
-                deviceInfo: payload.deviceInfo,
-                deviceInfoUpdatedAt: firebase.database.ServerValue.TIMESTAMP,
                 locationSharing: payload.locationSharing,
                 locationPermission: payload.locationPermission,
                 lastSeen: payload.online ? 'Online sekarang' : formatClockNow()
@@ -2336,8 +2494,6 @@
                     partnerDevice.networkOnline = typeof val.networkOnline === 'boolean' ? val.networkOnline : Boolean(val.online && isRealTrackServerOnline);
                     partnerDevice.networkStatusLabel = val.networkStatusLabel || getNetworkConnectionInfo(partnerDevice).statusText;
                     partnerDevice.ping = val.ping || partnerDevice.ping;
-                    if (val.deviceInfo && typeof val.deviceInfo === 'object') partnerDevice.deviceInfo = val.deviceInfo;
-                    partnerDevice.deviceInfoUpdatedAt = val.deviceInfoUpdatedAt || val.updatedAt || null;
                     partnerDevice.street = val.street || partnerDevice.street;
                     partnerDevice.building = val.building || partnerDevice.building;
                     partnerDevice.buildingDetail = val.buildingDetail ?? partnerDevice.buildingDetail ?? '';
@@ -2355,6 +2511,7 @@
                     partnerDevice.stopLocation = val.stopLocation || partnerDevice.stopLocation;
                     partnerDevice.locationSharing = Boolean(val.locationSharing);
                     partnerDevice.locationUpdatedAt = val.locationUpdatedAt || null;
+                    refreshLiveGpsStatusLabels();
                     if (Array.isArray(val.trail)) partnerDevice.trail = val.trail;
                     updateLiveMapMarkers();
                     scheduleSafeRadarRefresh(120);
@@ -2839,7 +2996,7 @@
         }
 
         function setRealTrackSheetSnap(heightPct) {
-            const clamped = Math.min(84, Math.max(13, Math.round(heightPct)));
+            const clamped = Math.min(78, Math.max(15, Math.round(heightPct)));
             realTrackSheetHeightPct = clamped;
             const sheet = document.getElementById('realtrack-bottom-sheet');
             if (sheet) {
@@ -3056,7 +3213,8 @@
                                         <span>Live Location Perangkat</span>
                                     </div>
                                     <p class="text-[10px] opacity-70 mt-1">${me.device?.locationSharing ? 'Lokasi GPS sedang dibagikan dan dicatat ke Firebase.' : 'Aktifkan lokasi mu kalau kau sayang.'}</p>
-                                    <p class="text-[9px] mt-1 ${me.device?.locationSharing ? 'text-emerald-300' : 'text-amber-300'}">${me.device?.locationSharing ? '● BERBAGI LOKASI AKTIF' : '● LOKASI BELUM AKTIF'}${me.device?.locationUpdatedAt ? ' • ' + escapeHtml(new Date(me.device.locationUpdatedAt).toLocaleTimeString('id-ID')) : ''}</p>
+                                    <p id="own-live-gps-status" class="text-[9px] mt-1 ${me.device?.locationSharing ? 'text-emerald-300' : 'text-amber-300'}">${me.device?.locationSharing ? '● LIVE GPS SAYA AKTIF' : '● LIVE GPS SAYA TIDAK AKTIF'}${me.device?.locationUpdatedAt ? ' • ' + escapeHtml(new Date(me.device.locationUpdatedAt).toLocaleTimeString('id-ID')) : ''}</p>
+                                    <p id="partner-live-gps-status" class="text-[9px] mt-1 ${partner.device?.locationSharing ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtml(partner.displayName)}: ${partner.device?.locationSharing ? '● LIVE GPS AKTIF' : '● LIVE GPS TIDAK AKTIF'}</p>
                                 </div>
                                 <button type="button" onclick="toggleRealTrackLocationSharing()" class="shrink-0 px-3 py-2 rounded-xl ${me.device?.locationSharing ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'rgb-btn-gradient text-white'} text-[10px] font-extrabold">
                                     ${me.device?.locationSharing ? 'Jeda Lokasi' : (me.permissions?.location === 'granted' ? 'Aktifkan GPS' : 'Izinkan GPS')}
@@ -3068,46 +3226,18 @@
                                     <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i>
                                     <span>Informasi Perangkat & Jaringan</span>
                                 </h3>
-                                <div class="grid grid-cols-2 gap-2">
-                                    ${[me, partner].map(acc => {
-                                        const d = acc.device;
-                                        const isDevOnline = Boolean(d.online);
-                                        const net = getNetworkConnectionInfo(d);
-                                        return `
-                                            <div class="input-surface rounded-2xl p-2.5 space-y-1.5 text-[10px]">
-                                                <div class="flex items-center justify-between gap-1">
-                                                    <span class="font-extrabold truncate">${escapeHtml(acc.displayName)}</span>
-                                                    <span class="px-1.5 py-0.5 rounded-full text-[8px] font-extrabold shrink-0 ${isDevOnline ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${isDevOnline ? 'Online' : 'Offline'}</span>
-                                                </div>
-                                                <div class="font-bold text-cyan-300 truncate">${escapeHtml(d.customName || d.model)} • ${escapeHtml(d.os)}</div>
-                                                <div class="opacity-70 truncate">GPS: ${escapeHtml(d.locationSource || 'Belum diizinkan')}</div>
-                                                <div class="opacity-85 truncate">🔋 ${d.battery ?? '-'}% ${d.charging ? 'Charging' : ''}</div>
-                                                <div class="rounded-xl bg-black/20 border border-white/10 p-2 space-y-1 mt-1">
-                                                    <div class="font-extrabold text-cyan-200">Detail perangkat tersinkron</div>
-                                                    <div class="opacity-75">Browser: ${escapeHtml(d.deviceInfo?.browser || '-')}</div>
-                                                    <div class="opacity-75">Platform: ${escapeHtml(d.deviceInfo?.platform || '-')}</div>
-                                                    <div class="opacity-75">Layar: ${escapeHtml(d.deviceInfo?.screen ? `${d.deviceInfo.screen.width} × ${d.deviceInfo.screen.height}` : '-')}</div>
-                                                    <div class="opacity-75">Viewport: ${escapeHtml(d.deviceInfo?.viewport ? `${d.deviceInfo.viewport.width} × ${d.deviceInfo.viewport.height}` : '-')}</div>
-                                                    <div class="opacity-75">Bahasa / Zona: ${escapeHtml(d.deviceInfo?.language || '-')} • ${escapeHtml(d.deviceInfo?.timezone || '-')}</div>
-                                                    <div class="opacity-75">CPU: ${escapeHtml(d.deviceInfo?.hardwareConcurrency ?? '-')} core • RAM: ${escapeHtml(d.deviceInfo?.deviceMemoryGB ?? '-')} GB</div>
-                                                    <div class="opacity-75">Jaringan: ${escapeHtml(d.deviceInfo?.connection?.effectiveType || d.network || '-')} • ${escapeHtml(d.deviceInfo?.connection?.downlinkMbps ?? '-')} Mbps</div>
-                                                    <div class="opacity-60 text-[8px]">Pembaruan: ${d.deviceInfo?.collectedAt ? escapeHtml(new Date(d.deviceInfo.collectedAt).toLocaleString('id-ID')) : 'Menunggu data server'}</div>
-                                                </div>
-                                                <div class="rounded-xl bg-black/25 border border-white/10 p-1.5 space-y-1">
-                                                    <div class="flex items-center justify-between gap-1">
-                                                        <span class="inline-flex items-center gap-1 font-extrabold text-cyan-200 truncate">
-                                                            <i data-lucide="${net.icon}" class="w-3 h-3 ${net.isWifi ? 'text-sky-300' : 'text-purple-300'} shrink-0"></i>
-                                                            <span class="truncate">${escapeHtml(net.label)}</span>
-                                                        </span>
-                                                        <span class="px-1.5 py-0.5 rounded-full text-[7.5px] font-extrabold shrink-0 ${net.isOnline ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/20 text-rose-300 border border-rose-400/30'}">
-                                                            ${net.isWifi ? (net.isOnline ? 'Wi-Fi Online' : 'Wi-Fi Offline') : (net.isOnline ? 'Online' : 'Offline')}
-                                                        </span>
-                                                    </div>
-                                                    <div class="font-mono-tech text-[9px] opacity-70 truncate">Ping ${escapeHtml(d.ping || '-')}</div>
-                                                </div>
-                                            </div>
-                                        `;
-                                    }).join('')}
+                                <div class="input-surface rounded-2xl p-3 space-y-1.5 text-[10px]">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-extrabold text-cyan-200">Perangkat ini • Informasi lokal</span>
+                                        <span class="px-1.5 py-0.5 rounded-full text-[8px] font-extrabold bg-emerald-500/20 text-emerald-300">Hanya terlihat di perangkat ini</span>
+                                    </div>
+                                    <div class="font-bold text-cyan-300">Browser: ${escapeHtml(me.device?.deviceInfo?.browser || 'Mendeteksi…')}</div>
+                                    <div class="opacity-75">Sistem: ${escapeHtml(me.device?.deviceInfo?.os || me.device?.os || navigator.platform || 'Tidak diketahui')}</div>
+                                    <div class="opacity-75">Platform: ${escapeHtml(me.device?.deviceInfo?.platform || navigator.platform || 'Tidak diketahui')}</div>
+                                    <div class="opacity-75">Layar: ${Number(screen.width || 0)} × ${Number(screen.height || 0)} • Viewport: ${Number(innerWidth || 0)} × ${Number(innerHeight || 0)}</div>
+                                    <div class="opacity-75">Bahasa / Zona: ${escapeHtml(navigator.language || '-')} • ${escapeHtml(Intl.DateTimeFormat().resolvedOptions().timeZone || '-')}</div>
+                                    <div class="opacity-75">Jaringan: ${escapeHtml(me.device?.network || 'Mendeteksi…')} • Baterai: ${me.device?.battery ?? '-'}% ${me.device?.charging ? '• Mengisi daya' : ''}</div>
+                                    <div class="opacity-60 text-[8px]">Nama perangkat dan identitas akun tidak dikirim dalam data informasi perangkat ke pasangan.</div>
                                 </div>
                             </div>
 
@@ -4148,6 +4278,20 @@
             if (showEmojiPickerInChat) scrollChatBottom();
         }
 
+        function closeChatEmojiPickerToKeyboard() {
+            showEmojiPickerInChat = false;
+            activeReactionPickerMsgId = null;
+            renderApp();
+            const focusChatInput = () => {
+                const input = document.getElementById('partner-chat-input');
+                if (!input) return;
+                input.focus({ preventScroll: true });
+                const end = input.value.length;
+                try { input.setSelectionRange(end, end); } catch (_) {}
+            };
+            requestAnimationFrame(() => requestAnimationFrame(focusChatInput));
+        }
+
         function selectChatEmojiCategory(catName) {
             if (CHAT_EMOJI_CATEGORIES[catName]) {
                 activeEmojiCategory = catName;
@@ -4436,15 +4580,17 @@
 
                 ${showEmojiPickerInChat ? `
                     <div class="border-t border-white/10 bg-slate-950/95 p-2.5 space-y-2 shrink-0 fade-in">
-                        <div class="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
-                            <div class="flex items-center gap-1">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <button type="button" onclick="closeChatEmojiPickerToKeyboard()" title="Kembali ke keyboard" aria-label="Kembali ke keyboard" class="w-8 h-8 rounded-xl bg-white/10 text-cyan-200 flex items-center justify-center shrink-0 active:scale-90 transition">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            </button>
+                            <div class="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar">
                                 ${categoryNames.map(cat => `
                                     <button type="button" onclick="selectChatEmojiCategory('${cat}')" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold shrink-0 transition ${activeEmojiCategory === cat ? 'rgb-btn-gradient text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
                                         ${cat}
                                     </button>
                                 `).join('')}
                             </div>
-                            <button type="button" onclick="toggleChatEmojiPicker()" class="px-2 py-1 rounded-xl bg-white/10 text-[10px] font-bold text-slate-300 shrink-0">Tutup</button>
                         </div>
                         <div class="grid grid-cols-8 gap-1 max-h-36 overflow-y-auto no-scrollbar pr-0.5">
                             ${activeEmojis.map(emo => `
@@ -5267,6 +5413,7 @@
             isCallMuted = !isCallMuted;
             webrtcLocalStream.getAudioTracks().forEach(t => { t.enabled = !isCallMuted; });
             renderActiveCallModalUI();
+            if (isCallMuted) stopCallVoiceDetection(); else startCallVoiceDetection();
             showToast(isCallMuted ? 'Mikrofon dimatikan' : 'Mikrofon aktif', isCallMuted ? 'mic-off' : 'mic');
         }
 
@@ -5295,6 +5442,45 @@
             }
         }
 
+        function toggleCallMinimize() {
+            const modal = document.getElementById('call-modal');
+            if (!modal || !activeCallSession) return;
+            isCallMinimized = !isCallMinimized;
+            modal.classList.toggle('call-minimized', isCallMinimized);
+            if (!isCallMinimized) modal.classList.add('call-modal-open');
+        }
+
+        function toggleCallVideoSwap() {
+            const modal = document.getElementById('call-modal');
+            if (!modal || !activeCallSession || activeCallSession.type !== 'video') return;
+            isCallVideoSwapped = !isCallVideoSwapped;
+            modal.classList.toggle('call-video-swapped', isCallVideoSwapped);
+            showToast(isCallVideoSwapped ? 'Tampilan kamera Anda diperbesar' : 'Tampilan lawan bicara diperbesar', 'repeat');
+        }
+
+        function bindDraggableCallPip() {
+            const pip = document.getElementById('call-self-pip');
+            if (!pip || pip.dataset.dragBound === '1') return;
+            pip.dataset.dragBound = '1';
+            let sx=0, sy=0, ox=0, oy=0, moved=false;
+            pip.addEventListener('pointerdown', e => {
+                if (isCallVideoSwapped) return;
+                const r=pip.getBoundingClientRect(); sx=e.clientX; sy=e.clientY; ox=r.left; oy=r.top; moved=false;
+                pip.setPointerCapture(e.pointerId);
+            });
+            pip.addEventListener('pointermove', e => {
+                if (!pip.hasPointerCapture(e.pointerId)) return;
+                const dx=e.clientX-sx, dy=e.clientY-sy;
+                if (Math.abs(dx)+Math.abs(dy)>5) moved=true;
+                if (!moved) return;
+                const x=Math.max(4,Math.min(window.innerWidth-pip.offsetWidth-4,ox+dx));
+                const y=Math.max(60,Math.min(window.innerHeight-pip.offsetHeight-90,oy+dy));
+                pip.style.left=x+'px'; pip.style.top=y+'px'; pip.style.right='auto';
+            });
+            pip.addEventListener('pointerup', () => { if (!moved) toggleCallVideoSwap(); });
+            pip.addEventListener('dblclick', toggleCallVideoSwap);
+        }
+
         function renderActiveCallModalUI() {
             const modal = document.getElementById('call-modal');
             if (!modal || !activeCallSession) return;
@@ -5303,7 +5489,7 @@
             const showRemoteVideo = isVideo && activeCallSession.hasRemoteVideo;
 
             modal.innerHTML = `
-                <video id="call-remote-video" autoplay playsinline class="${showRemoteVideo ? 'absolute inset-0 w-full h-full object-cover z-0' : 'hidden'}"></video>
+                <video id="call-remote-video" onclick="toggleCallVideoSwap()" autoplay playsinline class="${showRemoteVideo ? 'absolute inset-0 w-full h-full object-cover z-0' : 'hidden'}"></video>
                 <div class="${showRemoteVideo ? 'absolute inset-0 bg-black/45 z-10' : 'hidden'}"></div>
 
                 <div class="w-full flex items-center justify-between pt-2 z-20">
@@ -5311,21 +5497,26 @@
                         <span class="w-2.5 h-2.5 rounded-full ${activeCallSession.connected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}"></span>
                         <span class="text-xs font-bold text-cyan-200">${escapeHtml(activeCallSession.statusLabel)}</span>
                     </div>
+                    <div class="flex items-center gap-2">
                     <span id="call-duration-timer" class="font-mono-tech text-xs font-bold text-white bg-white/10 px-2.5 py-1 rounded-full">
                         ${activeCallSession.connected ? `${String(Math.floor(callElapsedSeconds / 60)).padStart(2, '0')}:${String(callElapsedSeconds % 60).padStart(2, '0')}` : 'Menyambung...'}
                     </span>
+                    <button type="button" onclick="toggleCallMinimize()" title="Minimize panggilan" class="w-8 h-8 rounded-full bg-white/15 border border-white/20 flex items-center justify-center"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                    </div>
                 </div>
 
                 <div class="flex flex-col items-center text-center space-y-3 my-auto z-20">
-                    ${!showRemoteVideo ? `<img data-profile-avatar="${partner.id}" src="${partner.avatar}" alt="${partner.displayName}" class="w-24 h-24 rounded-full object-cover ring-4 ring-cyan-400/70 shadow-2xl">` : ''}
+                    <div id="call-speaking-indicator" class="call-speaking-indicator"><img data-profile-avatar="${partner.id}" src="${partner.avatar}" alt="${partner.displayName}" class="rounded-full object-cover shadow-2xl"></div>
                     <div>
                         <h3 class="text-xl font-extrabold drop-shadow">${escapeHtml(partner.displayName)}</h3>
                         <p class="text-[11px] text-cyan-200 font-semibold">${isVideo ? 'Video Call' : 'Voice Call'}</p>
                     </div>
                     ${isVideo ? `
-                        <div class="w-28 h-36 rounded-2xl overflow-hidden border-2 border-cyan-400/80 bg-slate-900 shadow-xl mt-2">
-                            <video id="call-local-video" autoplay playsinline muted class="w-full h-full object-cover ${callFacingMode === 'user' ? 'scale-x-[-1]' : ''}"></video>
+                        <div id="call-self-pip" class="call-self-pip" title="Geser untuk memindahkan • ketuk untuk swap view">
+                            <video id="call-local-video" autoplay playsinline muted class="${callFacingMode === 'user' ? 'scale-x-[-1]' : ''}"></video>
+                            <span class="pip-hint">TAP TO SWAP</span>
                         </div>
+                        <button type="button" onclick="toggleCallVideoSwap()" class="absolute left-1/2 -translate-x-1/2 bottom-24 z-30 px-3 py-1.5 rounded-full bg-black/55 border border-white/25 text-[10px] font-extrabold text-white backdrop-blur">⇄ SWAP VIEW</button>
                     ` : ''}
                 </div>
 
@@ -5349,9 +5540,13 @@
                         <span>Tutup</span>
                     </button>
                 </div>
+                <button type="button" class="call-mini-restore" onclick="toggleCallMinimize()">↗ Kembali ke panggilan</button>
             `;
+            modal.classList.toggle('call-video-swapped', isCallVideoSwapped);
+            modal.classList.toggle('call-minimized', isCallMinimized);
             if (window.lucide) lucide.createIcons({ root: modal });
             attachLocalMediaToCallDom();
+            bindDraggableCallPip();
             applyAudioOutputRoutingToMedia();
         }
 
@@ -5456,9 +5651,9 @@
                     callId: incoming.callId || ('call_' + Date.now()),
                     peerId: partnerId,
                     type: callType,
-                    connected: true,
+                    connected: false,
                     hasRemoteVideo: false,
-                    statusLabel: 'Terhubung • Suara & Media Aktif'
+                    statusLabel: 'Menghubungkan panggilan...'
                 };
                 document.getElementById('call-modal')?.classList.remove('hidden');
                 renderActiveCallModalUI();
@@ -5466,6 +5661,7 @@
                 const audioConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
                 const constraints = callType === 'video' ? { audio: audioConstraints, video: { facingMode: callFacingMode } } : { audio: audioConstraints, video: false };
                 webrtcLocalStream = await navigator.mediaDevices.getUserMedia(constraints);
+                startCallVoiceDetection();
                 webrtcPeerConnection = createWebRtcPeerConnection(partnerId);
                 webrtcLocalStream.getTracks().forEach(track => webrtcPeerConnection.addTrack(track, webrtcLocalStream));
 
@@ -5493,7 +5689,6 @@
                 if (myRefs) await myRefs.incoming.remove().catch(() => {});
                 attachLocalMediaToCallDom();
                 applyAudioOutputRoutingToMedia();
-                startCallDurationTimer();
             } catch (_) {
                 cleanupWebRtcCall(true, false);
                 showToast('Gagal menghubungkan panggilan', 'alert-circle');
@@ -5531,6 +5726,7 @@
                 const audioConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
                 const constraints = activeCallSession.type === 'video' ? { audio: audioConstraints, video: { facingMode: callFacingMode } } : { audio: audioConstraints, video: false };
                 webrtcLocalStream = await navigator.mediaDevices.getUserMedia(constraints);
+                startCallVoiceDetection();
                 webrtcPeerConnection = createWebRtcPeerConnection(partner.id);
                 webrtcLocalStream.getTracks().forEach(track => webrtcPeerConnection.addTrack(track, webrtcLocalStream));
 
@@ -5556,8 +5752,31 @@
             }
         }
 
+        function bindCallHistoryRealtime(uid) {
+            const db = initFirebaseRealtimeEngine();
+            if (!db || !uid || boundCallHistoryUserId === uid) return;
+            if (boundCallHistoryUserId) db.ref(`users/${boundCallHistoryUserId}/callHistory`).off();
+            boundCallHistoryUserId = uid;
+            db.ref(`users/${uid}/callHistory`).limitToLast(100).on('value', snap => {
+                const value = snap.val();
+                if (!value) return;
+                const rows = Array.isArray(value) ? value : Object.values(value);
+                if (!rows.length) return;
+                appState.callHistory = rows.filter(Boolean).sort((a,b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+                if (appState.currentUser === uid && appState.activeTab === 'calls') renderApp();
+            });
+        }
+
+        function persistCallHistoryEntry(uid, entry) {
+            const db = initFirebaseRealtimeEngine();
+            if (!db || !uid || !entry) return;
+            const ref = db.ref(`users/${uid}/callHistory`).push();
+            ref.set({ ...entry, createdAt: Date.now() }).catch(err => console.warn('Gagal menyimpan riwayat panggilan:', err));
+        }
+
         function cleanupWebRtcCall(notifyRemote = true, recordHistory = true) {
             stopCallDurationTimer();
+            stopCallVoiceDetection();
             const sessionSnapshot = activeCallSession ? { ...activeCallSession } : null;
             const finalSeconds = callElapsedSeconds;
             activeCallSession = null;
@@ -5604,12 +5823,16 @@
                         status: sessionSnapshot.connected || finalSeconds > 0 ? 'Terhubung' : 'Selesai'
                     };
                     appState.callHistory.unshift(entry);
+                    persistCallHistoryEntry(myId, entry);
                     if (appState.activeTab === 'calls') renderApp();
                 }
             }
         }
 
         function endInteractiveCall() {
+            isCallMinimized = false;
+            isCallVideoSwapped = false;
+            document.getElementById('call-modal')?.classList.remove('call-minimized','call-video-swapped');
             cleanupWebRtcCall(true, true);
             showToast('Panggilan diakhiri', 'phone-off');
         }
@@ -5629,6 +5852,7 @@
             refs.answer.on('value', async (snap) => {
                 const data = snap.val();
                 if (!data || !data.answer || !webrtcPeerConnection) return;
+                if (activeCallSession && data.callId && data.callId !== activeCallSession.callId) return;
                 try {
                     if (webrtcPeerConnection.signalingState !== 'stable') {
                         await webrtcPeerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
@@ -5650,6 +5874,7 @@
             refs.ice.on('child_added', async (snap) => {
                 const cand = snap.val();
                 if (!cand) return;
+                if (cand.from && cand.from === myId) { snap.ref.remove().catch(() => {}); return; }
                 if (webrtcPeerConnection && webrtcPeerConnection.remoteDescription && webrtcPeerConnection.remoteDescription.type) {
                     try { await webrtcPeerConnection.addIceCandidate(new RTCIceCandidate(cand.candidate || cand)); } catch (_) {}
                 } else {
@@ -5676,7 +5901,7 @@
                         <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openProfileMenu('${partner.id}')" role="button" alt="${partner.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ring-cyan-400 shrink-0 cursor-pointer shadow-lg">
                         <div class="min-w-0">
                             <h1 class="text-base sm:text-lg font-extrabold truncate">Panggilan</h1>
-                            <p class="text-xs text-cyan-300 truncate mt-0.5">Suara & Video HD dengan ${escapeHtml(partner.displayName)}</p>
+                            <p class="text-xs text-cyan-300 truncate mt-0.5">Panggilan dengan ${escapeHtml(partner.displayName)}</p>
                         </div>
                     </div>
                 </header>
@@ -5688,7 +5913,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-extrabold">${escapeHtml(partner.displayName)}</h3>
-                        <p class="text-[11px] opacity-65">${partner.device.online ? 'Siap terhubung secara real-time' : escapeHtml(partner.device.lastSeen)}</p>
+                        <p class="text-[11px] opacity-65">${partner.device.online ? 'Terhubung' : escapeHtml(partner.device.lastSeen)}</p>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5 pt-1">
                         <button type="button" onclick="startInteractiveCall('audio', 'calls')" class="py-3 rounded-2xl input-surface hover:border-cyan-400/50 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-95 transition">
@@ -5848,6 +6073,20 @@
                     subtitle: 'Sesuaikan gradien neon & suasana tampilan'
                 },
                 {
+                    id: 'effects',
+                    icon: 'heart-pulse',
+                    iconBg: 'bg-rose-500/20 text-rose-300',
+                    title: 'Warna & Efek Detak',
+                    subtitle: 'Atur 10 warna jantung dan titik pengguna di peta'
+                },
+                {
+                    id: 'permissions',
+                    icon: 'shield-check',
+                    iconBg: 'bg-emerald-500/20 text-emerald-300',
+                    title: 'Izin Aplikasi',
+                    subtitle: 'Atur akses lokasi, kamera, mikrofon, dan notifikasi'
+                },
+                {
                     id: 'account',
                     icon: 'key-round',
                     iconBg: 'bg-amber-500/20 text-amber-300',
@@ -5954,6 +6193,50 @@
                         `).join('')}
                     </div>
                 `;
+            } else if (sec === 'effects') {
+                const colorPicker = (kind, title, selected) => `
+                    <div class="input-surface rounded-2xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold">${title}</span><span class="text-[10px] opacity-60">${(EFFECT_COLOR_OPTIONS.find(c=>c.value===selected)||{}).name || 'Warna'}</span></div>
+                        <div class="grid grid-cols-5 gap-2">${EFFECT_COLOR_OPTIONS.map(c=>`
+                            <button type="button" onclick="setVisualEffectColor('${kind}','${c.value}')" title="${c.name}" aria-label="${c.name}" class="h-10 rounded-xl border-2 transition ${selected===c.value?'border-white ring-2 ring-cyan-400/60 scale-105':'border-white/10'}" style="background:${c.value}"><span class="sr-only">${c.name}</span>${selected===c.value?'<i data-lucide="check" class="w-4 h-4 text-white drop-shadow mx-auto"></i>':''}</button>
+                        `).join('')}</div>
+                    </div>`;
+                detailHtml = `<div class="space-y-3 fade-in">
+                    <p class="text-[10px] opacity-65">Pilih warna efek secara terpisah. Pengaturan tersimpan pada perangkat/browser ini.</p>
+                    ${colorPicker('heart','Warna detak jantung Ruang Kita',appState.heartEffectColor)}
+                    ${colorPicker('dot','Warna detak titik pengguna di RealTrack',appState.mapUserDotColor)}
+                </div>`;
+            } else if (sec === 'permissions') {
+                const permRows = [
+                    { key: 'location', label: 'Lokasi / GPS', icon: 'map-pin', state: me.permissions?.location || 'prompt', action: 'requestLocationPermissionFromSettings()' },
+                    { key: 'camera', label: 'Kamera', icon: 'camera', state: me.permissions?.camera || 'prompt', action: 'requestMediaPermissionFromSettings(\'camera\')' },
+                    { key: 'microphone', label: 'Mikrofon', icon: 'mic', state: me.permissions?.microphone || 'prompt', action: 'requestMediaPermissionFromSettings(\'microphone\')' },
+                    { key: 'notifications', label: 'Notifikasi', icon: 'bell', state: me.permissions?.notifications || 'prompt', action: 'requestNotificationPermissionFromSettings()' }
+                ];
+                detailHtml = `
+                    <div class="space-y-2.5 fade-in">
+                        <p class="text-[10px] opacity-65">Izin diminta melalui dialog resmi browser/perangkat. Status izin tersimpan untuk akun ini.</p>
+                        ${permRows.map(p => {
+                            const isGranted = p.state === 'granted';
+                            const statusLabel = isGranted ? 'Telah diizinkan' : 'Belum diizinkan';
+                            return `
+                            <div class="input-surface rounded-2xl p-3 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <i data-lucide="${p.icon}" class="w-4 h-4 ${isGranted ? 'text-emerald-400' : 'text-cyan-300'} shrink-0"></i>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-extrabold">${p.label}</div>
+                                        <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isGranted ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-white/5 text-slate-400 border border-white/10'}">
+                                            <span class="w-1.5 h-1.5 rounded-full ${isGranted ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
+                                            ${statusLabel}
+                                        </span>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="${p.action}" class="px-3 py-2 rounded-xl rgb-btn-gradient text-white text-[10px] font-extrabold shrink-0">Atur izin</button>
+                            </div>
+                        `;
+                        }).join('')}
+                    </div>
+                `;
             } else if (sec === 'account') {
                 detailHtml = `
                     <form onsubmit="handleUpdateAccountCredentials(event)" class="space-y-3 fade-in">
@@ -5982,7 +6265,9 @@
                 font: 'Ukuran Font Aplikasi',
                 icon: 'Ukuran Ikon & Tombol Halaman',
                 theme: 'Mode Warna RGB',
-                account: 'Ganti Username & Password'
+                effects: 'Warna & Efek Detak',
+                account: 'Ganti Username & Password',
+                permissions: 'Izin Aplikasi'
             };
 
             return `
@@ -6037,108 +6322,202 @@
             `;
         }
 
+        let kitaSheetHeightPct = 15;
+        let kitaSheetDragState = null;
+
+        function setKitaSheetSnap(heightPct) {
+            const clamped = Math.min(78, Math.max(15, Math.round(heightPct)));
+            kitaSheetHeightPct = clamped;
+            const sheet = document.getElementById('kita-bottom-sheet');
+            if (sheet) { sheet.classList.remove('dragging'); sheet.style.height = `${clamped}%`; }
+            const hint = document.getElementById('kita-sheet-hint');
+            if (hint) hint.textContent = clamped >= 65 ? 'GESER KE BAWAH UNTUK MENUTUP' : 'GESER KE ATAS UNTUK MELIHAT PILIHAN';
+            const icon = document.getElementById('kita-sheet-icon');
+            if (icon) icon.setAttribute('data-lucide', clamped >= 65 ? 'chevron-down' : 'chevron-up');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleKitaBottomSheet() {
+            if (kitaSheetHeightPct < 30) setKitaSheetSnap(44);
+            else if (kitaSheetHeightPct < 65) setKitaSheetSnap(78);
+            else setKitaSheetSnap(15);
+        }
+
+        function startKitaSheetDrag(event) {
+            const sheet = document.getElementById('kita-bottom-sheet');
+            const wrapper = document.getElementById('kita-fullscreen-wrapper');
+            if (!sheet || !wrapper) return;
+            const y = event.touches?.[0]?.clientY ?? event.clientY;
+            const wr = wrapper.getBoundingClientRect(), sr = sheet.getBoundingClientRect();
+            if (!wr.height) return;
+            kitaSheetDragState = { startY:y, startHeightPx:sr.height, wrapperHeightPx:wr.height, moved:false };
+            sheet.classList.add('dragging');
+        }
+
+        function moveKitaSheetDrag(event) {
+            if (!kitaSheetDragState) return;
+            const sheet = document.getElementById('kita-bottom-sheet');
+            if (!sheet) return;
+            const y = event.touches?.[0]?.clientY ?? event.clientY;
+            const delta = kitaSheetDragState.startY - y;
+            if (Math.abs(delta) > 4) kitaSheetDragState.moved = true;
+            if (event.cancelable) event.preventDefault();
+            const min = kitaSheetDragState.wrapperHeightPx * .15, max = kitaSheetDragState.wrapperHeightPx * .78;
+            const px = Math.min(max, Math.max(min, kitaSheetDragState.startHeightPx + delta));
+            kitaSheetHeightPct = px / kitaSheetDragState.wrapperHeightPx * 100;
+            sheet.style.height = `${kitaSheetHeightPct.toFixed(1)}%`;
+        }
+
+        function endKitaSheetDrag() {
+            if (!kitaSheetDragState) return;
+            const moved = kitaSheetDragState.moved;
+            const sheet = document.getElementById('kita-bottom-sheet');
+            kitaSheetDragState = null;
+            if (!moved) { if (sheet) sheet.classList.remove('dragging'); return; }
+            setKitaSheetSnap(kitaSheetHeightPct < 27 ? 15 : kitaSheetHeightPct < 62 ? 44 : 78);
+        }
+
+        function isKitaAdmin() {
+            const account = ACCOUNTS?.[appState.currentUser];
+            return String(account?.username || appState.currentUser || '').trim().toLowerCase() === 'murasaki';
+        }
+
+        function bindKitaPhotosRealtimeSync() {
+            const db = initFirebaseRealtimeEngine();
+            if (!db || !appState.currentUser || boundKitaPhotosRealtime) return;
+            boundKitaPhotosRealtime = true;
+            db.ref('shared/wandaka/kitaPhotos').on('value', snap => {
+                const photos = snap.val() || {};
+                appState.kitaPhotos = {
+                    photo1: photos.photo1 || '', photo2: photos.photo2 || '',
+                    updatedAt: photos.updatedAt || 0
+                };
+                if (appState.currentUser && appState.activeTab === 'us') renderApp();
+            });
+        }
+
+        async function uploadKitaPhoto(slot, file) {
+            if (!isKitaAdmin()) { showToast('Hanya admin Murasaki yang dapat mengunggah foto.', 'alert-circle'); return; }
+            if (!['photo1','photo2'].includes(slot) || !file || !file.type?.startsWith('image/')) return;
+            const db = initFirebaseRealtimeEngine();
+            if (!db || !firebaseStorage) { showToast('Koneksi Firebase belum tersedia.', 'alert-circle'); return; }
+            if (file.size > 12 * 1024 * 1024) { showToast('Ukuran foto maksimal 12 MB.', 'alert-circle'); return; }
+            showToast('Mengunggah foto ke server...', 'cloud-upload');
+            try {
+                const path = `shared/wandaka/kitaPhotos/${slot}_${Date.now()}.jpg`;
+                const snapshot = await firebaseStorage.ref(path).put(file, { contentType: file.type });
+                const url = await snapshot.ref.getDownloadURL();
+                await db.ref(`shared/wandaka/kitaPhotos/${slot}`).set(url);
+                await db.ref('shared/wandaka/kitaPhotos/updatedAt').set(firebase.database.ServerValue.TIMESTAMP);
+                showToast('Foto berhasil diperbarui untuk kedua pengguna.', 'check-circle');
+            } catch (err) {
+                console.error('Upload foto Ruang Kita gagal:', err);
+                showToast('Gagal mengunggah. Periksa koneksi dan aturan Firebase Storage.', 'alert-circle');
+            }
+        }
+
+        function openKitaPhotoViewer(slot) {
+            if (!isKitaAdmin()) return;
+            const src = appState.kitaPhotos?.[slot];
+            if (!src) { showToast('Belum ada foto unggahan pada bingkai ini.', 'image'); return; }
+            const modal = document.createElement('div');
+            modal.id = 'kita-photo-viewer';
+            modal.className = 'fixed inset-0 z-[100020] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4';
+            modal.innerHTML = `<button type="button" onclick="document.getElementById('kita-photo-viewer')?.remove()" class="absolute top-5 right-5 w-11 h-11 rounded-full card-surface flex items-center justify-center"><i data-lucide="x"></i></button><img src="${escapeHtml(src)}" alt="Foto unggahan Ruang Kita" class="max-w-full max-h-[88vh] object-contain rounded-2xl shadow-2xl">`;
+            document.body.appendChild(modal);
+            if (window.lucide) lucide.createIcons({ root: modal });
+        }
+
+        function openKitaPhotoActions(slot) {
+            if (!isKitaAdmin()) return;
+            if (!['photo1','photo2'].includes(slot)) return;
+            const existing = document.getElementById('kita-photo-actions');
+            if (existing) existing.remove();
+            const src = appState.kitaPhotos?.[slot];
+            const modal = document.createElement('div');
+            modal.id = 'kita-photo-actions';
+            modal.className = 'fixed inset-0 z-[100019] bg-black/65 backdrop-blur-sm flex items-center justify-center p-5';
+            modal.innerHTML = `
+                <div class="card-surface w-full max-w-xs rounded-3xl p-4 space-y-3 shadow-2xl border border-white/15">
+                    <div class="flex items-center justify-between gap-3"><h3 class="font-extrabold text-sm">Kelola Foto Ruang Kita</h3><button type="button" onclick="document.getElementById('kita-photo-actions')?.remove()" class="w-8 h-8 rounded-xl input-surface flex items-center justify-center" aria-label="Tutup"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+                    ${src ? `<button type="button" onclick="document.getElementById('kita-photo-actions')?.remove(); openKitaPhotoViewer('${slot}')" class="w-full input-surface rounded-2xl px-4 py-3 flex items-center gap-3 text-left text-sm font-bold"><i data-lucide="eye" class="w-5 h-5 text-cyan-300"></i> Lihat Foto</button>` : `<div class="text-xs opacity-60 px-1">Belum ada foto yang diunggah pada bingkai ini.</div>`}
+                    <label class="w-full rounded-2xl px-4 py-3 flex items-center gap-3 text-sm font-extrabold cursor-pointer rgb-btn-gradient text-white"><i data-lucide="image-plus" class="w-5 h-5"></i> ${src ? 'Unggah / Ganti Foto' : 'Unggah Foto'}<input type="file" accept="image/*" class="hidden" onchange="document.getElementById('kita-photo-actions')?.remove(); uploadKitaPhoto('${slot}', this.files && this.files[0]); this.value=''"></label>
+                    <button type="button" onclick="document.getElementById('kita-photo-actions')?.remove()" class="w-full py-2 text-xs font-bold opacity-65">Batal</button>
+                </div>`;
+            modal.addEventListener('click', event => { if (event.target === modal) modal.remove(); });
+            document.body.appendChild(modal);
+            if (window.lucide) lucide.createIcons({ root: modal });
+        }
+
         function renderUsTab() {
+            bindKitaPhotosRealtimeSync();
             const me = getMe();
             const partner = getPartner();
             const daysTogether = getRelationshipDays();
-
             return `
-            <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 fade-in">
-                <header class="app-main-header -mx-4 -mt-4 mb-1 border-b border-white/10 bg-slate-950/65 backdrop-blur-xl flex items-center justify-between gap-3">
+            <div class="flex-1 min-h-0 overflow-hidden flex flex-col fade-in relative">
+                <header class="app-main-header px-4 border-b border-white/10 bg-slate-950/65 backdrop-blur-xl flex items-center justify-between gap-3 shrink-0 z-30">
                     <div class="flex items-center gap-3 min-w-0">
-                        <img data-profile-avatar="${me.id}" src="${me.avatar}" onclick="openProfileMenu('${me.id}')" role="button" title="Kelola foto profil" alt="${me.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ring-cyan-400 shrink-0 cursor-pointer shadow-lg">
-                        <div class="min-w-0">
-                            <h1 class="text-base sm:text-lg font-extrabold truncate">Ruang Kita</h1>
-                            <p class="text-xs text-pink-300 truncate mt-0.5">${escapeHtml(me.displayName)} & ${escapeHtml(partner.displayName)}</p>
-                        </div>
+                        <img data-profile-avatar="${me.id}" src="${me.avatar}" onclick="openProfileMenu('${me.id}')" role="button" title="Kelola foto profil" alt="${escapeHtml(me.displayName)}" class="header-avatar-lg rounded-full object-cover ring-2 ring-cyan-400 shrink-0 cursor-pointer shadow-lg">
+                        <div class="min-w-0"><h1 class="text-base sm:text-lg font-extrabold truncate">Ruang Kita</h1><p class="text-xs text-pink-300 truncate mt-0.5">${escapeHtml(me.displayName)} & ${escapeHtml(partner.displayName)}</p></div>
                     </div>
-                    <button type="button" onclick="openSettingsModal('menu')" aria-label="Pengaturan" title="Pengaturan" class="w-11 h-11 rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shadow-lg shrink-0 active:scale-95 transition">
-                        <i data-lucide="settings" class="w-5 h-5"></i>
-                    </button>
+                    <button type="button" onclick="openSettingsModal('menu')" aria-label="Pengaturan" title="Pengaturan" class="w-11 h-11 rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shadow-lg shrink-0 active:scale-95 transition"><i data-lucide="settings" class="w-5 h-5"></i></button>
                 </header>
 
-                <div class="card-surface rgb-border-glow rounded-3xl p-4 text-center space-y-3">
-                    <div class="flex items-center justify-center gap-3">
-                        <img data-profile-avatar="${me.id}" src="${me.avatar}" onclick="openProfileMenu('${me.id}')" role="button" alt="${me.displayName}" class="w-14 h-14 rounded-full object-cover ring-2 ring-cyan-400 cursor-pointer">
-                        <div class="w-9 h-9 rounded-full rgb-btn-gradient flex items-center justify-center text-white shadow">
-                            <i data-lucide="heart" class="w-4 h-4"></i>
-                        </div>
-                        <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openProfileMenu('${partner.id}')" role="button" alt="${partner.displayName}" class="w-14 h-14 rounded-full object-cover ring-2 ring-pink-400 cursor-pointer">
+                <div class="shrink-0 card-surface rgb-border-glow mx-3 mt-3 rounded-3xl px-4 py-3 text-center relative z-10">
+                    <div class="flex items-center justify-center gap-3 mb-1">
+                        <img data-profile-avatar="harsifan" src="${escapeHtml(ACCOUNTS.harsifan.avatar)}" alt="Harsifan" class="w-9 h-9 rounded-full object-cover ring-2 ring-pink-300 shadow-lg">
+                        <div class="flex flex-col items-center"><i data-lucide="heart" class="w-5 h-5 text-pink-400 fill-pink-400"></i><span class="text-[9px] font-extrabold tracking-widest text-pink-200">KONEKSI</span></div>
+                        <img data-profile-avatar="murasaki" src="${escapeHtml(ACCOUNTS.murasaki.avatar)}" alt="Murasaki" class="w-9 h-9 rounded-full object-cover ring-2 ring-purple-300 shadow-lg">
                     </div>
-                    <div>
-                        <div class="text-2xl font-extrabold font-mono-tech text-cyan-300">${daysTogether} Hari</div>
-                        <p class="text-[11px] opacity-65">Sejak 03 November 2026 • Selalu Terhubung</p>
-                    </div>
+                    <div class="text-2xl font-extrabold font-mono-tech text-cyan-300">${daysTogether} Hari</div>
+                    <p class="text-[11px] opacity-65">Sejak 03 November 2026 • Selalu Terhubung</p>
                 </div>
 
-                <div class="card-surface rounded-3xl p-4 space-y-3">
-                    <h3 class="text-xs font-extrabold flex items-center gap-2">
-                        <i data-lucide="smile" class="w-4 h-4 text-amber-400"></i>
-                        <span>Mood & Status Perasaan</span>
-                    </h3>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <div class="input-surface rounded-2xl p-2.5">
-                            <div class="text-[10px] opacity-60">${escapeHtml(me.displayName)}</div>
-                            <div class="font-extrabold mt-0.5">${me.mood.emoji} ${escapeHtml(me.mood.label)}</div>
-                        </div>
-                        <div class="input-surface rounded-2xl p-2.5">
-                            <div class="text-[10px] opacity-60">${escapeHtml(partner.displayName)}</div>
-                            <div class="font-extrabold mt-0.5">${partner.mood.emoji} ${escapeHtml(partner.mood.label)}</div>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5">
-                        ${MOOD_PRESETS.map((m, idx) => `
-                            <button type="button" onclick="setMyMood(${idx})" class="input-surface hover:border-cyan-400/50 rounded-xl px-2.5 py-2 text-left text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition">
-                                <span>${m.emoji}</span>
-                                <span class="truncate">${escapeHtml(m.label)}</span>
-                            </button>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <div class="card-surface rounded-3xl p-4 space-y-2.5">
-                    <h3 class="text-xs font-extrabold flex items-center gap-2">
-                        <i data-lucide="smartphone" class="w-4 h-4 text-purple-400"></i>
-                        <span>Screen Time Hari Ini</span>
-                    </h3>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        ${[me, partner].map(acc => {
-                            const h = Math.floor(acc.screenTime.todayMinutes / 60);
-                            const mins = acc.screenTime.todayMinutes % 60;
-                            return `
-                                <div class="input-surface rounded-2xl p-2.5 space-y-1">
-                                    <div class="text-[10px] opacity-60">${escapeHtml(acc.displayName)}</div>
-                                    <div class="font-mono-tech font-extrabold text-cyan-300">${h}j ${mins}m</div>
-                                    <div class="text-[10px] opacity-75 truncate">${escapeHtml(acc.screenTime.activeApp)}</div>
+                <div id="kita-fullscreen-wrapper" class="flex-1 min-h-0 relative overflow-hidden mx-3 mt-3 mb-0 rounded-3xl">
+                    <div class="absolute inset-0 grid grid-cols-2 gap-2 p-1">
+                        ${['photo1','photo2'].map((slot, idx) => {
+                            const src = appState.kitaPhotos?.[slot] || (idx === 0 ? 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=900&q=85' : 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=900&q=85');
+                            const adminCanManage = isKitaAdmin();
+                            return `<div class="kita-romantic-frame min-w-0 min-h-0 ${adminCanManage ? '' : 'pointer-events-none select-none'}" data-kita-photo-slot="${slot}">
+                                <div class="kita-romantic-inner">
+                                    <img src="${escapeHtml(src)}" alt="Foto kenangan ${idx + 1}" draggable="false" oncontextmenu="return false" class="w-full h-full object-cover pointer-events-none select-none">
+                                    <div class="kita-heart-beat" aria-hidden="true"><span>♥</span></div>
+                                    <div class="absolute bottom-0 inset-x-0 px-2 py-3 text-center bg-gradient-to-t from-black/75 to-transparent text-[10px] font-extrabold tracking-wide pointer-events-none select-none">KENANGAN KITA <span class="text-pink-300">♥</span></div>
+                                    ${adminCanManage ? `<button type="button" onclick="event.stopPropagation(); openKitaPhotoActions('${slot}')" class="kita-upload-badge w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition" aria-label="Kelola foto ${idx + 1}: lihat atau unggah" title="Lihat / Unggah Foto"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
                                 </div>
-                            `;
+                            </div>`;
                         }).join('')}
                     </div>
-                </div>
 
-                <div class="card-surface rounded-3xl p-4 space-y-2.5">
-                    <h3 class="text-xs font-extrabold flex items-center gap-2">
-                        <i data-lucide="sticky-note" class="w-4 h-4 text-pink-400"></i>
-                        <span>Catatan</span>
-                    </h3>
-                    <form onsubmit="handleAddLoveNote(event)" class="flex gap-2">
-                        <input id="love-note-input" type="text" placeholder="Tulis pesan manis..." class="input-surface flex-1 rounded-2xl px-3 py-2 text-xs focus:outline-none focus:border-pink-400">
-                        <button type="submit" class="px-3.5 py-2 rounded-2xl rgb-btn-gradient text-white text-xs font-extrabold">Kirim</button>
-                    </form>
-                    <div class="space-y-2">
-                        ${appState.loveNotes.map(n => `
-                            <div class="input-surface rounded-2xl p-3 space-y-1">
-                                <div class="flex items-center justify-between text-[10px]">
-                                    <span class="font-extrabold text-pink-300">${escapeHtml(n.author)}</span>
-                                    <span class="opacity-55">${escapeHtml(n.date)}</span>
+                    <section id="kita-bottom-sheet" style="height:${kitaSheetHeightPct}%" class="kita-realtrack-sheet absolute left-0 right-0 bottom-0 z-20 rounded-t-3xl flex flex-col overflow-hidden">
+                        <div ontouchstart="startKitaSheetDrag(event)" ontouchmove="moveKitaSheetDrag(event)" ontouchend="endKitaSheetDrag()" onmousedown="startKitaSheetDrag(event)" onmousemove="if(event.buttons) moveKitaSheetDrag(event)" onmouseup="endKitaSheetDrag()" onmouseleave="endKitaSheetDrag()" class="pt-3 pb-3 px-4 flex flex-col items-center cursor-grab touch-none shrink-0 select-none" role="button" aria-label="Geser untuk membuka pilihan Ruang Kita">
+                            <div class="w-12 h-1.5 rounded-full bg-white/35"></div>
+                            <span class="flex items-center gap-2 text-[10px] font-extrabold mt-2"><i id="kita-sheet-icon" data-lucide="chevron-up" class="w-4 h-4 text-cyan-300"></i> PILIHAN RUANG KITA</span>
+                            <span id="kita-sheet-hint" class="text-[9px] opacity-50 mt-1">GESER KE ATAS UNTUK MELIHAT PILIHAN</span>
+                        </div>
+                        <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-8 space-y-4">
+                            <div class="card-surface rounded-3xl p-4 space-y-3">
+                                <h3 class="text-xs font-extrabold flex items-center gap-2"><i data-lucide="smile" class="w-4 h-4 text-amber-400"></i><span>Mood & Status Perasaan</span></h3>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div class="input-surface rounded-2xl p-2.5"><div class="text-[10px] opacity-60">${escapeHtml(me.displayName)}</div><div class="font-extrabold mt-0.5">${me.mood.emoji} ${escapeHtml(me.mood.label)}</div></div>
+                                    <div class="input-surface rounded-2xl p-2.5"><div class="text-[10px] opacity-60">${escapeHtml(partner.displayName)}</div><div class="font-extrabold mt-0.5">${partner.mood.emoji} ${escapeHtml(partner.mood.label)}</div></div>
                                 </div>
-                                <p class="text-xs leading-relaxed">${escapeHtml(n.text)}</p>
+                                <div class="grid grid-cols-2 gap-1.5">${MOOD_PRESETS.map((m, idx) => `<button type="button" onclick="setMyMood(${idx})" class="input-surface hover:border-cyan-400/50 rounded-xl px-2.5 py-2 text-left text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition"><span>${m.emoji}</span><span class="truncate">${escapeHtml(m.label)}</span></button>`).join('')}</div>
                             </div>
-                        `).join('')}
-                    </div>
+                            <div class="card-surface rounded-3xl p-4 space-y-2.5">
+                                <h3 class="text-xs font-extrabold flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4 text-purple-400"></i><span>Screen Time Hari Ini</span></h3>
+                                <div class="grid grid-cols-2 gap-2 text-xs">${[me, partner].map(acc => { const h=Math.floor(acc.screenTime.todayMinutes/60), mins=acc.screenTime.todayMinutes%60; return `<div class="input-surface rounded-2xl p-2.5 space-y-1"><div class="text-[10px] opacity-60">${escapeHtml(acc.displayName)}</div><div class="font-mono-tech font-extrabold text-cyan-300">${h}j ${mins}m</div><div class="text-[10px] opacity-75 truncate">${escapeHtml(acc.screenTime.activeApp)}</div></div>`; }).join('')}</div>
+                            </div>
+                            <div class="card-surface rounded-3xl p-4 space-y-2.5">
+                                <h3 class="text-xs font-extrabold flex items-center gap-2"><i data-lucide="sticky-note" class="w-4 h-4 text-pink-400"></i><span>Catatan</span></h3>
+                                <form onsubmit="handleAddLoveNote(event)" class="flex gap-2"><input id="love-note-input" type="text" placeholder="Tulis pesan manis..." class="input-surface flex-1 rounded-2xl px-3 py-2 text-xs focus:outline-none focus:border-pink-400"><button type="submit" class="px-3.5 py-2 rounded-2xl rgb-btn-gradient text-white text-xs font-extrabold">Kirim</button></form>
+                                <div class="space-y-2">${appState.loveNotes.map(n => `<div class="input-surface rounded-2xl p-3 space-y-1"><div class="flex items-center justify-between text-[10px]"><span class="font-extrabold text-pink-300">${escapeHtml(n.author)}</span><span class="opacity-55">${escapeHtml(n.date)}</span></div><p class="text-xs leading-relaxed">${escapeHtml(n.text)}</p></div>`).join('')}</div>
+                            </div>
+                        </div>
+                    </section>
                 </div>
-            </div>
-            `;
+            </div>`;
         }
 
         // =========================================================================
@@ -6172,6 +6551,32 @@
             if (tabId === 'rahul') scrollRahulBottom();
         }
 
+        // Navigasi sentuh antar-tab bawah: kiri = tab berikutnya, kanan = tab sebelumnya.
+        (function bindBottomTabSwipe() {
+            const tabOrder = ['radar', 'chat', 'rahul', 'calls', 'us'];
+            let startX = 0, startY = 0, startedAt = 0;
+            document.addEventListener('touchstart', (e) => {
+                if (!e.touches || e.touches.length !== 1) return;
+                const target = e.target;
+                if (target.closest('button, input, textarea, select, a, [contenteditable="true"], .leaflet-container, #realtrack-bottom-sheet, .realtrack-sheet, [data-no-swipe]')) return;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                startedAt = Date.now();
+            }, { passive: true });
+            document.addEventListener('touchend', (e) => {
+                if (!startedAt || !e.changedTouches?.length) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                const dy = e.changedTouches[0].clientY - startY;
+                const elapsed = Date.now() - startedAt;
+                startedAt = 0;
+                if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25 || elapsed > 900) return;
+                if (!appState.currentUser || appState.settingsModalOpen || !document.getElementById('call-modal')?.classList.contains('hidden')) return;
+                const index = tabOrder.indexOf(appState.activeTab);
+                const nextIndex = dx < 0 ? Math.min(tabOrder.length - 1, index + 1) : Math.max(0, index - 1);
+                if (nextIndex !== index) switchTab(tabOrder[nextIndex]);
+            }, { passive: true });
+        })();
+
         function renderApp() {
             const root = document.getElementById('app');
             if (!root) return;
@@ -6184,6 +6589,8 @@
             }
 
             bindFirebaseOnlinePresenceSync(appState.currentUser);
+            bindVisualEffectPreferencesRealtime(appState.currentUser);
+            bindCallHistoryRealtime(appState.currentUser);
             bindFirebaseWebRtcSignaling(appState.currentUser);
             bindFirebaseChatRealtimeSync(appState.currentUser);
             bindFirebaseRahulRealtimeSync();
@@ -6276,6 +6683,54 @@
                 realTrackReverseGeoCache[cacheKey] = parsed;
                 return parsed;
             } catch (_) { return null; }
+        }
+
+        async function requestLocationPermissionFromSettings() {
+            const id = appState.currentUser;
+            if (!id || !navigator.geolocation) { showToast('GPS tidak didukung browser ini.', 'alert-circle'); return; }
+            try {
+                navigator.geolocation.getCurrentPosition(() => {
+                    setUserLocationPermissionState(id, 'granted');
+                    startRealTrackLocationWatch();
+                    showToast('Izin lokasi aktif.', 'map-pin');
+                    renderApp();
+                }, (err) => {
+                    setUserLocationPermissionState(id, err?.code === 1 ? 'denied' : 'prompt');
+                    showToast(err?.code === 1 ? 'Izin lokasi ditolak. Ubah melalui pengaturan browser.' : 'Lokasi belum dapat diperoleh.', 'alert-circle');
+                    renderApp();
+                }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+            } catch (_) { showToast('Tidak dapat meminta izin lokasi.', 'alert-circle'); }
+        }
+
+        async function requestMediaPermissionFromSettings(kind) {
+            const id = appState.currentUser;
+            const constraint = kind === 'camera' ? { video: true } : { audio: true };
+            if (!navigator.mediaDevices?.getUserMedia) { showToast('Fitur media tidak didukung browser ini.', 'alert-circle'); return; }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia(constraint);
+                stream.getTracks().forEach(track => track.stop());
+                ACCOUNTS[id].permissions[kind] = 'granted';
+                const db = initFirebaseRealtimeEngine();
+                if (db) db.ref(`users/${id}/settings/permissions/${kind}`).set('granted').catch(() => {});
+                showToast(`Izin ${kind === 'camera' ? 'kamera' : 'mikrofon'} aktif.`, 'check-circle');
+            } catch (err) {
+                ACCOUNTS[id].permissions[kind] = err?.name === 'NotAllowedError' ? 'denied' : 'prompt';
+                showToast(`Izin ${kind === 'camera' ? 'kamera' : 'mikrofon'} belum diberikan.`, 'alert-circle');
+            }
+            renderApp();
+        }
+
+        async function requestNotificationPermissionFromSettings() {
+            const id = appState.currentUser;
+            if (!('Notification' in window)) { showToast('Notifikasi tidak didukung browser ini.', 'alert-circle'); return; }
+            try {
+                const state = await Notification.requestPermission();
+                ACCOUNTS[id].permissions.notifications = state;
+                const db = initFirebaseRealtimeEngine();
+                if (db) db.ref(`users/${id}/settings/permissions/notifications`).set(state).catch(() => {});
+                showToast(`Izin notifikasi: ${state}`, state === 'granted' ? 'check-circle' : 'alert-circle');
+            } catch (_) { showToast('Tidak dapat meminta izin notifikasi.', 'alert-circle'); }
+            renderApp();
         }
 
         function setUserLocationPermissionState(userId, state) {
@@ -6389,6 +6844,7 @@
             me.device.locationSharing = true;
             me.device.locationSharingUpdatedAt = Date.now();
             syncUserDeviceAndLocationToFirebase(myId);
+            refreshLiveGpsStatusLabels();
         }
 
         function stopRealTrackLocationWatch(showNotice = true) {
@@ -6402,6 +6858,7 @@
                 ACCOUNTS[myId].device.locationSharingUpdatedAt = Date.now();
                 syncUserDeviceAndLocationToFirebase(myId);
             }
+            refreshLiveGpsStatusLabels();
             if (showNotice) showToast('Berbagi lokasi dijeda.', 'map-pin');
             if (appState.activeTab === 'radar') renderApp();
         }
@@ -6473,7 +6930,7 @@
             const box = document.getElementById("pwBox");
             if (!input || !err || !box) return;
             if (input.value === PASSWORD_BENAR) {
-                sessionStorage.setItem("unlocked_wandaka", "1");
+                localStorage.setItem("unlocked_wandaka", "1");
                 document.getElementById("lockScreen").classList.add("hidden");
             } else {
                 err.textContent = "Password salah! Coba lagi.";
@@ -6488,9 +6945,11 @@
             if (e.key === "Enter") cekPassword();
         });
 
-        if (sessionStorage.getItem("unlocked_wandaka") === "1") {
+        if (localStorage.getItem("unlocked_wandaka") === "1") {
             document.getElementById("lockScreen")?.classList.add("hidden");
         }
-    </script>
+    
+        document.addEventListener('DOMContentLoaded', loadVisualEffectPreferences, { once: true });
+</script>
 </body>
 </html>
