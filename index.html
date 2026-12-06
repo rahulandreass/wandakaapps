@@ -5901,7 +5901,7 @@
                         <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openProfileMenu('${partner.id}')" role="button" alt="${partner.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ring-cyan-400 shrink-0 cursor-pointer shadow-lg">
                         <div class="min-w-0">
                             <h1 class="text-base sm:text-lg font-extrabold truncate">Panggilan</h1>
-                            <p class="text-xs text-cyan-300 truncate mt-0.5">Panggilan dengan ${escapeHtml(partner.displayName)}</p>
+                            <p class="text-xs text-cyan-300 truncate mt-0.5">Suara & Video HD dengan ${escapeHtml(partner.displayName)}</p>
                         </div>
                     </div>
                 </header>
@@ -5913,7 +5913,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-extrabold">${escapeHtml(partner.displayName)}</h3>
-                        <p class="text-[11px] opacity-65">${partner.device.online ? 'Terhubung' : escapeHtml(partner.device.lastSeen)}</p>
+                        <p class="text-[11px] opacity-65">${partner.device.online ? 'Siap terhubung secara real-time' : escapeHtml(partner.device.lastSeen)}</p>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5 pt-1">
                         <button type="button" onclick="startInteractiveCall('audio', 'calls')" class="py-3 rounded-2xl input-surface hover:border-cyan-400/50 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-95 transition">
@@ -6377,9 +6377,13 @@
             setKitaSheetSnap(kitaSheetHeightPct < 27 ? 15 : kitaSheetHeightPct < 62 ? 44 : 78);
         }
 
+        // Hak kelola foto Ruang Kita hanya untuk sesi akun Murasaki yang valid.
+        // Login utama tetap memverifikasi username dan password sebelum currentUser diaktifkan.
         function isKitaAdmin() {
             const account = ACCOUNTS?.[appState.currentUser];
-            return String(account?.username || appState.currentUser || '').trim().toLowerCase() === 'murasaki';
+            return appState.currentUser === 'murasaki'
+                && String(account?.username || '').trim().toLowerCase() === 'murasaki'
+                && account?.password === 'qwerty33';
         }
 
         function bindKitaPhotosRealtimeSync() {
@@ -6484,7 +6488,7 @@
                                     <img src="${escapeHtml(src)}" alt="Foto kenangan ${idx + 1}" draggable="false" oncontextmenu="return false" class="w-full h-full object-cover pointer-events-none select-none">
                                     <div class="kita-heart-beat" aria-hidden="true"><span>♥</span></div>
                                     <div class="absolute bottom-0 inset-x-0 px-2 py-3 text-center bg-gradient-to-t from-black/75 to-transparent text-[10px] font-extrabold tracking-wide pointer-events-none select-none">KENANGAN KITA <span class="text-pink-300">♥</span></div>
-                                    ${adminCanManage ? `<button type="button" onclick="event.stopPropagation(); openKitaPhotoActions('${slot}')" class="kita-upload-badge w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition" aria-label="Kelola foto ${idx + 1}: lihat atau unggah" title="Lihat / Unggah Foto"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
+                                    ${adminCanManage ? `<button type="button" onclick="event.stopPropagation(); openKitaPhotoActions('${slot}')" class="kita-upload-badge w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition" aria-label="Kelola foto ${idx + 1}: lihat atau unggah" title="Edit Photo 1 / 2 — Lihat atau Unggah Foto"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
                                 </div>
                             </div>`;
                         }).join('')}
