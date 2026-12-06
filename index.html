@@ -235,7 +235,10 @@
             padding-bottom: 1rem;
             padding-left: 1.15rem;
             padding-right: 1.15rem;
-            min-height: 76px;
+            min-height: calc(76px * var(--app-header-scale, 1));
+            padding-top: calc(max(1rem, env(safe-area-inset-top)) * var(--app-header-scale, 1));
+            padding-bottom: calc(1rem * var(--app-header-scale, 1));
+            font-size: calc(1em * var(--app-header-scale, 1));
         }
 
         .header-avatar-lg {
@@ -467,10 +470,10 @@
         .kita-romantic-inner:after { content:'♥  ✦  ♥'; position:absolute; top:9px; left:0; right:0; text-align:center; color:rgba(255,226,239,.9); font-size:12px; letter-spacing:8px; text-shadow:0 2px 8px #9d174d; pointer-events:none; }
         /* Jantung berdetak dengan pancaran merah muda tepat di tengah setiap foto Ruang Kita. */
         :root { --kita-heart-color:#fb285f; --kita-heart-glow:#ec4899; --realtrack-dot-color:#06b6d4; }
-        .kita-heart-beat { position:absolute; z-index:2; left:50%; top:50%; width:58px; height:58px; transform:translate(-50%,-50%); display:grid; place-items:center; pointer-events:none; }
+        .kita-heart-beat { position:absolute; z-index:15; left:50%; top:50%; width:68px; height:68px; transform:translate(-50%,-50%); display:grid; place-items:center; pointer-events:none; }
         .kita-heart-beat::before, .kita-heart-beat::after { content:''; position:absolute; inset:4px; border:2px solid color-mix(in srgb, var(--kita-heart-color) 78%, white); border-radius:50%; box-shadow:0 0 18px var(--kita-heart-glow), inset 0 0 14px var(--kita-heart-color); animation:kitaHeartWave 2s ease-out infinite; }
         .kita-heart-beat::after { animation-delay:1s; }
-        .kita-heart-beat span { position:relative; z-index:1; color:var(--kita-heart-color); font-size:35px; line-height:1; text-shadow:0 0 7px #fff, 0 0 15px var(--kita-heart-color), 0 0 30px var(--kita-heart-glow); animation:kitaHeartPulse .95s ease-in-out infinite; }
+        .kita-heart-beat span { position:relative; z-index:1; color:var(--kita-heart-color); font-size:43px; line-height:1; text-shadow:0 0 7px #fff, 0 0 15px var(--kita-heart-color), 0 0 30px var(--kita-heart-glow); animation:kitaHeartPulse .95s ease-in-out infinite; }
         @keyframes kitaHeartPulse { 0%,100% { transform:scale(.88); } 18% { transform:scale(1.18); } 34% { transform:scale(.98); } 52% { transform:scale(1.12); } 70% { transform:scale(.92); } }
         @keyframes kitaHeartWave { 0% { transform:scale(.45); opacity:.85; } 100% { transform:scale(2.15); opacity:0; } }
         @media (prefers-reduced-motion:reduce) { .kita-heart-beat::before,.kita-heart-beat::after,.kita-heart-beat span { animation:none; } .kita-heart-beat::before { opacity:.45; transform:scale(1.25); } }
@@ -507,6 +510,17 @@
         .poi-label{display:inline-block;white-space:nowrap;background:transparent!important;border:0!important;border-radius:0!important;color:#fff!important;padding:0!important;font-size:12px;font-weight:850;line-height:1.25;box-shadow:none!important;text-shadow:0 1px 3px #000,0 0 7px #000,1px 1px 2px #000;pointer-events:auto}.poi-label.custom{background:transparent!important;border:0!important;color:#fff!important;box-shadow:none!important}
         .poi-map-control{background:rgba(8,15,30,.92);color:#e2e8f0;border:1px solid rgba(103,232,249,.35);backdrop-filter:blur(12px)}
         .poi-map-control.active{background:rgba(8,145,178,.92);border-color:#67e8f9}
+        /* Tombol navigasi Ruang Kita memakai aksen pink, termasuk keadaan aktif dan hover. */
+        .bottom-nav-btn.nav-kita { color:#f9a8d4 !important; }
+        .bottom-nav-btn.nav-kita:hover { color:#fce7f3 !important; background:rgba(236,72,153,.12); }
+        .bottom-nav-btn.nav-kita.nav-kita-active { color:#fff !important; background:linear-gradient(135deg,#ec4899,#be185d) !important; border:1px solid rgba(251,207,232,.5); box-shadow:0 0 18px rgba(236,72,153,.42); }
+        /* Cursor laptop ketika berada di halaman login: titik hijau dan gelombang denyut ala RealTrack. */
+        #wandaka-login-cursor { position:fixed; z-index:200000; left:0; top:0; width:14px; height:14px; border-radius:50%; background:#22c55e; border:2px solid #bbf7d0; box-shadow:0 0 10px #22c55e,0 0 22px rgba(34,197,94,.75); pointer-events:none; opacity:0; transform:translate(-50%,-50%); transition:opacity .18s ease; }
+        #wandaka-login-cursor::before,#wandaka-login-cursor::after { content:''; position:absolute; inset:-7px; border:2px solid #22c55e; border-radius:50%; animation:loginCursorPulse 1.8s ease-out infinite; }
+        #wandaka-login-cursor::after { animation-delay:.9s; }
+        @keyframes loginCursorPulse { 0%{transform:scale(.45);opacity:.9} 100%{transform:scale(2.1);opacity:0} }
+        @media (hover:none),(pointer:coarse) { #wandaka-login-cursor { display:none!important; } }
+        @media (prefers-reduced-motion:reduce) { #wandaka-login-cursor::before,#wandaka-login-cursor::after { animation:none; opacity:.35; } }
     </style>
 <style id="wandaka-call-pip-styles">
 #call-modal.call-minimized{inset:auto!important;left:auto!important;right:14px!important;bottom:88px!important;top:auto!important;width:min(270px,72vw)!important;height:190px!important;padding:0!important;border:1px solid rgba(103,232,249,.55);border-radius:20px;overflow:hidden;display:block!important;background:#07111f!important;box-shadow:0 18px 55px rgba(0,0,0,.55);z-index:100010!important;}
@@ -901,6 +915,7 @@
             fontScale: 1,
             iconScale: 1,
             navButtonScale: 1,
+            headerScale: 1,
             settingsModalOpen: false,
             activeSettingsSection: 'menu',
             relationshipStartDate: '2026-11-03',
@@ -1054,6 +1069,21 @@
             };
         }
 
+        function getNetworkQualityColor(dev) {
+            const online = Boolean(dev?.online && isRealTrackServerOnline);
+            const signal = Number(dev?.signalStrength ?? dev?.signalBars ?? NaN);
+            const dbm = Number(dev?.signalDbm ?? dev?.rssi ?? NaN);
+            const ping = Number(dev?.ping ?? NaN);
+            if (!online || (Number.isFinite(signal) && signal <= 1) || (Number.isFinite(dbm) && dbm <= -110) || (Number.isFinite(ping) && ping > 350)) return 'text-rose-400';
+            if ((Number.isFinite(signal) && signal <= 2) || (Number.isFinite(dbm) && dbm <= -95) || (Number.isFinite(ping) && ping > 150)) return 'text-amber-300';
+            return 'text-emerald-400';
+        }
+
+        function formatChatLastRead(value) {
+            const ts = Number(value || 0);
+            return ts > 0 ? new Date(ts).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }) : 'Belum ada catatan baca dari server';
+        }
+
         function getMovementCombinedText(dev) {
             if (!dev) return '-';
             const isMoving = dev.movementState === 'moving' || Number(dev.speedKmh || 0) > 2;
@@ -1136,6 +1166,7 @@
                         fontScale: appState.fontScale,
                         iconScale: appState.iconScale,
                         navButtonScale: appState.navButtonScale,
+                        headerScale: appState.headerScale,
                         theme: appState.theme
                     }));
                 } catch (_) {}
@@ -1149,6 +1180,7 @@
                             fontScale: appState.fontScale,
                             iconScale: appState.iconScale,
                             navButtonScale: appState.navButtonScale,
+                            headerScale: appState.headerScale,
                             theme: appState.theme,
                             updatedAt: firebase.database.ServerValue.TIMESTAMP
                         };
@@ -1196,6 +1228,19 @@
         function updateNavButtonScaleSetting(scaleVal) {
             applyUiScalePreferences(appState.fontScale, appState.iconScale, scaleVal, true, false);
             renderApp();
+        }
+
+        function updateHeaderScaleSetting(scaleVal) {
+            appState.headerScale = Math.min(1.3, Math.max(0.8, Number(scaleVal) || 1));
+            document.documentElement.style.setProperty('--app-header-scale', String(appState.headerScale));
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_UI_PREFS) || '{}');
+                localStorage.setItem(STORAGE_KEY_UI_PREFS, JSON.stringify({ ...saved, fontScale: appState.fontScale, iconScale: appState.iconScale, navButtonScale: appState.navButtonScale, headerScale: appState.headerScale, theme: appState.theme }));
+            } catch (_) {}
+            const db = initFirebaseRealtimeEngine();
+            if (db && appState.currentUser) db.ref(`users/${appState.currentUser}/settings/uiPrefs`).update({ headerScale: appState.headerScale, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+            const badge = document.getElementById('slider-header-badge');
+            if (badge) badge.textContent = `${Math.round(appState.headerScale * 100)}%`;
         }
 
         const EFFECT_COLOR_OPTIONS = [
@@ -2280,6 +2325,8 @@
                 networkIsWifi: netInfo.isWifi,
                 networkOnline: netInfo.isOnline,
                 networkStatusLabel: netInfo.statusText,
+                deviceInfo: dev.deviceInfo || null,
+                lastSeen: dev.lastSeen || '',
                 ping: dev.ping || null,
                 street: dev.street || '',
                 building: dev.building || '',
@@ -2488,6 +2535,8 @@
                     partnerDevice.speed = val.speed || partnerDevice.speed;
                     partnerDevice.online = Boolean(val.online);
                     partnerDevice.battery = val.battery ?? partnerDevice.battery;
+                    partnerDevice.deviceInfo = val.deviceInfo || partnerDevice.deviceInfo || null;
+                    partnerDevice.lastSeen = val.online ? 'Online sekarang' : (val.lastSeen || (val.updatedAt ? new Date(val.updatedAt).toLocaleString('id-ID') : 'Terakhir terlihat tidak diketahui'));
                     partnerDevice.charging = Boolean(val.charging);
                     partnerDevice.network = val.network || partnerDevice.network;
                     partnerDevice.networkIsWifi = typeof val.networkIsWifi === 'boolean' ? val.networkIsWifi : getNetworkConnectionInfo(partnerDevice).isWifi;
@@ -3226,18 +3275,16 @@
                                     <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i>
                                     <span>Informasi Perangkat & Jaringan</span>
                                 </h3>
-                                <div class="input-surface rounded-2xl p-3 space-y-1.5 text-[10px]">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="font-extrabold text-cyan-200">Perangkat ini • Informasi lokal</span>
-                                        <span class="px-1.5 py-0.5 rounded-full text-[8px] font-extrabold bg-emerald-500/20 text-emerald-300">Hanya terlihat di perangkat ini</span>
-                                    </div>
-                                    <div class="font-bold text-cyan-300">Browser: ${escapeHtml(me.device?.deviceInfo?.browser || 'Mendeteksi…')}</div>
-                                    <div class="opacity-75">Sistem: ${escapeHtml(me.device?.deviceInfo?.os || me.device?.os || navigator.platform || 'Tidak diketahui')}</div>
-                                    <div class="opacity-75">Platform: ${escapeHtml(me.device?.deviceInfo?.platform || navigator.platform || 'Tidak diketahui')}</div>
-                                    <div class="opacity-75">Layar: ${Number(screen.width || 0)} × ${Number(screen.height || 0)} • Viewport: ${Number(innerWidth || 0)} × ${Number(innerHeight || 0)}</div>
-                                    <div class="opacity-75">Bahasa / Zona: ${escapeHtml(navigator.language || '-')} • ${escapeHtml(Intl.DateTimeFormat().resolvedOptions().timeZone || '-')}</div>
-                                    <div class="opacity-75">Jaringan: ${escapeHtml(me.device?.network || 'Mendeteksi…')} • Baterai: ${me.device?.battery ?? '-'}% ${me.device?.charging ? '• Mengisi daya' : ''}</div>
-                                    <div class="opacity-60 text-[8px]">Nama perangkat dan identitas akun tidak dikirim dalam data informasi perangkat ke pasangan.</div>
+                                <div class="input-surface rounded-2xl p-3 space-y-2 text-[12px] leading-relaxed">
+                                    <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-cyan-200">Perangkat pasangan • ${escapeHtml(partner.username || partner.id)}</span><span class="px-1.5 py-0.5 rounded-full text-[8px] font-extrabold ${partner.device?.online ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-500/20 text-slate-300'}">${partner.device?.online ? 'ONLINE' : 'OFFLINE'}</span></div>
+                                    <div class="font-bold text-cyan-300 text-[13px]">Browser: ${escapeHtml(partner.device?.deviceInfo?.browser || 'Belum diterima dari perangkat pasangan')}</div>
+                                    <div class="opacity-90 text-[12px]">Sistem: ${escapeHtml(partner.device?.deviceInfo?.os || partner.device?.os || 'Tidak diketahui')}</div>
+                                    <div class="opacity-90 text-[12px]">Platform: ${escapeHtml(partner.device?.deviceInfo?.platform || 'Tidak diketahui')}</div>
+                                    <div class="opacity-90 text-[12px]">Layar: ${partner.device?.deviceInfo?.screen ? `${Number(partner.device.deviceInfo.screen.width || 0)} × ${Number(partner.device.deviceInfo.screen.height || 0)}` : 'Tidak tersedia'}</div>
+                                    <div class="opacity-90 text-[12px]">Bahasa / Zona: ${escapeHtml(partner.device?.deviceInfo?.language || '-')} • ${escapeHtml(partner.device?.deviceInfo?.timezone || '-')}</div>
+                                    <div class="font-extrabold text-[13px] ${getNetworkQualityColor(partner.device)}">Jaringan: ${escapeHtml(partner.device?.network || 'Belum terdeteksi')} • ${partner.device?.online && isRealTrackServerOnline ? 'Koneksi aktif' : 'Tidak terhubung'}</div><div class="opacity-90 text-[12px]">Baterai: ${partner.device?.battery ?? '-'}% ${partner.device?.charging ? '• Mengisi daya' : ''}</div>
+                                    <div class="opacity-90 text-[11px]">Terakhir diperbarui: ${partner.device?.deviceInfo?.collectedAt ? escapeHtml(new Date(partner.device.deviceInfo.collectedAt).toLocaleString('id-ID')) : 'Menunggu sinkronisasi'}</div>
+                                    <div class="opacity-65 text-[10px]">Data disinkronkan melalui Firebase. Browser tidak mengizinkan situs membaca nama SSID Wi-Fi atau operator SIM secara langsung.</div>
                                 </div>
                             </div>
 
@@ -3274,10 +3321,10 @@
                                                             ${isMoving ? 'BERGERAK' : 'MENETAP'}
                                                         </span>
                                                     </div>
-                                                    <div class="text-[10px] opacity-85 truncate mt-0.5">${escapeHtml(getMovementCombinedText(d))}</div>
+                                                    <div class="text-[12px] font-semibold opacity-90 truncate mt-0.5">${escapeHtml(getMovementCombinedText(d))}</div>
                                                 </div>
                                             </div>
-                                            <span class="font-mono-tech text-[10px] text-cyan-300 shrink-0">${escapeHtml(d.speed || '0 km/j')} <i data-lucide="chevron-right" class="inline w-3 h-3"></i></span>
+                                            <span class="font-mono-tech text-[12px] font-bold text-cyan-300 shrink-0">${escapeHtml(d.speed || '0 km/j')} <i data-lucide="chevron-right" class="inline w-3 h-3"></i></span>
                                         </button>
                                     `;
                                 }).join('')}
@@ -3304,7 +3351,7 @@
                                                 </div>
                                                 <span class="font-mono-tech text-[9.5px] text-purple-300 shrink-0">Kode Pos ${escapeHtml(d.postalCode || '-')}</span>
                                             </div>
-                                            <div class="grid grid-cols-1 gap-1 text-[10px] leading-relaxed opacity-90">
+                                            <div class="grid grid-cols-1 gap-1.5 text-[12px] leading-relaxed opacity-95">
                                                 <div><strong class="text-cyan-300">Nama Jalan:</strong> ${escapeHtml(d.street || '-')}</div>
                                                 <div><strong class="text-purple-300">Bangunan:</strong> ${escapeHtml(d.building || '-')}</div>
                                                 <div><strong class="text-pink-300">Detail Nama Bangunan:</strong> ${escapeHtml(d.buildingDetail || d.building || '-')}</div>
@@ -3328,12 +3375,12 @@
                                         .slice(-6)
                                         .reverse()
                                         .map(pt => `
-                                            <div class="input-surface rounded-xl px-2.5 py-1.5 text-[10px] flex items-center justify-between gap-2">
+                                            <div class="input-surface rounded-xl px-3 py-2 text-[12px] flex items-center justify-between gap-2">
                                                 <div class="min-w-0 truncate">
                                                     <span class="font-extrabold text-cyan-300">${escapeHtml(pt.userName)}</span>
                                                     <span class="opacity-80">• ${escapeHtml(pt.building || '')} (${escapeHtml(pt.street || '')})</span>
                                                 </div>
-                                                <span class="font-mono-tech text-[9px] opacity-65 shrink-0">${escapeHtml(pt.time || '')}</span>
+                                                <span class="font-mono-tech text-[10px] opacity-75 shrink-0">${escapeHtml(pt.time || '')}</span>
                                             </div>
                                         `).join('')}
                                 </div>
@@ -3687,36 +3734,13 @@
         }
 
         function scheduleOutgoingReadReceipt(msgId) {
-            const partner = getPartner();
+            // Terkirim = tersimpan di Firebase; status dibaca hanya ditulis penerima.
+            const target = appState.messages.find(m => m.id === msgId);
             const dbRef = initFirebaseRealtimeEngine();
-            setTimeout(() => {
-                const target = appState.messages.find(m => m.id === msgId);
-                if (target && target.status === 'sent') {
-                    target.status = 'delivered';
-                    if (dbRef) {
-                        try { dbRef.ref(`chats/wandaka/messages/${msgId}/status`).set('delivered'); } catch (_) {}
-                    }
-                    if (appState.currentUser && appState.activeTab === 'chat') {
-                        updateMessageStatusBadgeInDom(msgId, 'delivered');
-                    }
-                }
-            }, 450);
-
-            setTimeout(() => {
-                const target = appState.messages.find(m => m.id === msgId);
-                if (target) {
-                    target.status = 'read';
-                    if (dbRef) {
-                        try {
-                            dbRef.ref(`chats/wandaka/messages/${msgId}/status`).set('read');
-                            dbRef.ref(`chats/wandaka/readReceipts/${msgId}`).set({ readBy: partner.id, at: Date.now() });
-                        } catch (_) {}
-                    }
-                    if (appState.currentUser && appState.activeTab === 'chat') {
-                        updateMessageStatusBadgeInDom(msgId, 'read');
-                    }
-                }
-            }, 1250);
+            if (!target || !dbRef) return;
+            target.status = 'delivered';
+            dbRef.ref(`chats/wandaka/messages/${msgId}/status`).set('delivered').catch(() => {});
+            updateMessageStatusBadgeInDom(msgId, 'delivered');
         }
 
         function markIncomingMessagesAsReadInFirebase() {
@@ -3726,12 +3750,13 @@
             if (!dbRef) return;
 
             appState.messages.forEach(m => {
-                if (m && m.sender && m.sender !== meId && m.id && m.status !== 'read') {
+                if (m && m.sender && m.sender !== meId && m.id && m.status !== 'read' && appState.activeTab === 'chat' && document.visibilityState === 'visible') {
                     m.status = 'read';
-                    try {
-                        dbRef.ref(`chats/wandaka/messages/${m.id}/status`).set('read');
-                        dbRef.ref(`chats/wandaka/readReceipts/${m.id}`).set({ readBy: meId, at: Date.now() });
-                    } catch (_) {}
+                    const readAt = Date.now();
+                    dbRef.ref(`chats/wandaka/messages/${m.id}/status`).set('read').catch(() => {});
+                    dbRef.ref(`chats/wandaka/readReceipts/${m.id}`).set({ readBy: meId, at: readAt }).catch(() => {});
+                    dbRef.ref(`users/${meId}/chatLastReadAt`).set(readAt).catch(() => {});
+                    if (ACCOUNTS[meId]?.device) ACCOUNTS[meId].device.chatLastReadAt = readAt;
                 }
             });
         }
@@ -3759,16 +3784,19 @@
                 };
                 const idx = appState.messages.findIndex(m => m.id === normalized.id);
                 if (idx === -1) {
-                    if (normalized.sender !== myId && !normalized.status) normalized.status = 'read';
+                    if (normalized.sender !== myId && !normalized.status) normalized.status = 'delivered';
                     appState.messages.push(normalized);
                     if (normalized.sender !== myId && appState.activeTab !== 'chat') {
                         navNotificationDots.chat = true;
                         updateBottomNavNotificationDots();
                     }
-                    if (normalized.sender !== myId) {
+                    if (normalized.sender !== myId && appState.activeTab === 'chat' && document.visibilityState === 'visible') {
                         try {
-                            dbRef.ref(`chats/wandaka/messages/${normalized.id}/status`).set('read');
-                            dbRef.ref(`chats/wandaka/readReceipts/${normalized.id}`).set({ readBy: myId, at: Date.now() });
+                            const readAt = Date.now();
+                            dbRef.ref(`chats/wandaka/messages/${normalized.id}/status`).set('read').catch(() => {});
+                            dbRef.ref(`chats/wandaka/readReceipts/${normalized.id}`).set({ readBy: myId, at: readAt }).catch(() => {});
+                            dbRef.ref(`users/${myId}/chatLastReadAt`).set(readAt).catch(() => {});
+                            if (ACCOUNTS[myId]?.device) ACCOUNTS[myId].device.chatLastReadAt = readAt;
                         } catch (_) {}
                     }
                     if (appState.currentUser && appState.activeTab === 'chat') {
@@ -3788,6 +3816,13 @@
                     }
                 }
             };
+
+            const partnerId = myId === 'harsifan' ? 'murasaki' : 'harsifan';
+            dbRef.ref(`users/${partnerId}/chatLastReadAt`).off();
+            dbRef.ref(`users/${partnerId}/chatLastReadAt`).on('value', snap => {
+                if (ACCOUNTS[partnerId]?.device) ACCOUNTS[partnerId].device.chatLastReadAt = Number(snap.val() || 0);
+                if (appState.currentUser === myId && document.getElementById('chat-account-info-modal')) openChatAccountInfo(partnerId);
+            });
 
             try {
                 dbRef.ref('chats/wandaka/messages').on('child_added', snap => upsertRemoteMessage(snap.val()));
@@ -4266,9 +4301,9 @@
         }
 
         function renderMessageReadReceiptHtml(status) {
-            if (status === 'read') return `<span class="inline-flex items-center text-cyan-200 font-bold">✓✓</span>`;
-            if (status === 'delivered') return `<span class="inline-flex items-center text-white/80 font-bold">✓✓</span>`;
-            return `<span class="inline-flex items-center text-white/65 font-bold">✓</span>`;
+            if (status === 'read') return `<span class="inline-flex items-center text-cyan-100 font-bold">✓✓ (Dibaca)</span>`;
+            if (status === 'delivered') return `<span class="inline-flex items-center text-white/85 font-bold">✓✓ Terkirim</span>`;
+            return `<span class="inline-flex items-center text-white/65 font-bold">✓ Terkirim ke server</span>`;
         }
 
         function toggleChatEmojiPicker() {
@@ -4315,7 +4350,7 @@
             if (!msg) return;
             const senderAcc = ACCOUNTS[msg.sender] || getPartner();
             const previewText = msg.type === 'image' ? '📷 Foto'
-                : msg.type === 'vn' ? `🎤 Voice Note (${msg.duration || '0:04'})`
+                : msg.type === 'vn' ? `🎤 Voice Note (${msg.duration || '0:04'})` : msg.type === 'file' ? `📎 ${msg.fileName || 'File'}`
                 : (msg.text || '');
 
             activeReplyTarget = { id: msg.id, senderName: senderAcc.displayName, text: previewText };
@@ -4353,63 +4388,75 @@
             renderApp();
         }
 
-        async function uploadChatBlobToFirebase(blob, originalName) {
-            const safeName = String(originalName || 'file').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90);
-            const dataUrl = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(reader.error);
-                reader.readAsDataURL(blob);
+        async function uploadChatBlobToFirebase(blob, originalName, folder = 'chatFiles') {
+            const db = initFirebaseRealtimeEngine();
+            if (!firebaseStorage || !db) throw new Error('Firebase Storage belum tersedia.');
+            const safeName = String(originalName || 'file').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100);
+            const path = `${folder}/${appState.currentUser}/${Date.now()}_${safeName}`;
+            const snapshot = await firebaseStorage.ref(path).put(blob, {
+                contentType: blob.type || 'application/octet-stream',
+                customMetadata: { uploadedBy: appState.currentUser, originalName: String(originalName || safeName) }
             });
-            return { url: dataUrl, path: 'base64://' + safeName, name: originalName || safeName };
+            return { url: await snapshot.ref.getDownloadURL(), path, name: originalName || safeName };
         }
-
         function triggerChatFileUpload() {
             const fileInput = document.getElementById('chat-any-file-input');
             if (fileInput) { fileInput.value = ''; fileInput.click(); }
         }
-
         async function sendUploadedChatFile(file) {
             if (!file || !appState.currentUser) return;
-            if (!file.type.startsWith('image/')) {
-                showToast('Pilih file gambar untuk dikirim', 'alert-circle');
-                return;
-            }
-            showToast('Mengunggah foto...', 'cloud-upload');
+            if (file.size > 25 * 1024 * 1024) { showToast('Ukuran file maksimal 25 MB.', 'alert-circle'); return; }
+            const db = initFirebaseRealtimeEngine();
+            if (!db || !firebaseStorage) { showToast('Firebase belum siap.', 'alert-circle'); return; }
+            showToast('Mengunggah file ke server...', 'cloud-upload');
+            const msgId = 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
             try {
-                const compressed = await compressImageToBase64(file, 800, 0.7);
-                const msgId = 'm_img_' + Date.now();
+                const uploaded = await uploadChatBlobToFirebase(file, file.name, 'chatFiles');
+                const isImage = file.type.startsWith('image/');
                 const newMsg = {
-                    id: msgId,
-                    sender: appState.currentUser,
-                    type: 'image',
-                    imageUrl: compressed,
-                    text: '📷 Foto',
-                    time: formatClockNow(),
-                    status: 'sent',
-                    reactions: [],
-                    replyTo: activeReplyTarget || null
+                    id: msgId, sender: appState.currentUser, type: isImage ? 'image' : 'file',
+                    imageUrl: isImage ? uploaded.url : null, fileUrl: uploaded.url, filePath: uploaded.path,
+                    fileName: file.name, fileType: file.type || 'application/octet-stream', fileSize: file.size,
+                    text: isImage ? '📷 Foto' : `📎 ${file.name}`, time: formatClockNow(),
+                    clientCreatedAt: Date.now(), createdAt: firebase.database.ServerValue.TIMESTAMP,
+                    status: 'delivered', reactions: [], replyTo: activeReplyTarget ? { ...activeReplyTarget } : null
                 };
-                await initFirebaseRealtimeEngine().ref(`chats/wandaka/messages/${msgId}`).set(newMsg);
-                activeReplyTarget = null;
-                appState.messages.push(newMsg);
-                renderApp();
-                scrollChatBottom();
-                showToast('Foto terkirim!', 'check-circle');
+                await db.ref(`chats/wandaka/messages/${msgId}`).set(newMsg);
+                activeReplyTarget = null; appState.messages.push(newMsg);
+                renderApp(); scrollChatBottom();
+                showToast('File berhasil dikirim ke server.', 'check-circle');
                 scheduleOutgoingReadReceipt(msgId);
-            } catch (_) {
-                showToast('Gagal kirim foto', 'alert-circle');
+            } catch (err) {
+                console.error('Upload chat gagal:', err);
+                showToast('Gagal mengunggah file. Periksa aturan Firebase Storage.', 'alert-circle');
             }
         }
-
         async function handleChatImageSelected(event) {
-            const file = event?.target?.files?.[0];
-            if (file) await sendUploadedChatFile(file);
+            const file = event?.target?.files?.[0]; if (file) await sendUploadedChatFile(file);
+        }
+        async function handleChatAnyFileSelected(event) {
+            const file = event?.target?.files?.[0]; if (file) await sendUploadedChatFile(file);
         }
 
-        async function handleChatAnyFileSelected(event) {
-            const file = event?.target?.files?.[0];
-            if (file) await sendUploadedChatFile(file);
+        function openChatAccountInfo(userId) {
+            const acc = ACCOUNTS[userId]; if (!acc) return;
+            document.getElementById('chat-account-info-modal')?.remove();
+            const d = acc.device || {}, online = Boolean(d.online);
+            const battery = d.battery == null ? 'Tidak tersedia' : `${d.battery}%${d.charging ? ' • Mengisi daya' : ''}`;
+            const modal = document.createElement('div');
+            modal.id = 'chat-account-info-modal';
+            modal.className = 'fixed inset-0 z-[100030] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 fade-in';
+            modal.innerHTML = `<div class="card-surface rgb-border-glow w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">Informasi Akun</h3><button type="button" onclick="document.getElementById('chat-account-info-modal')?.remove()" class="w-9 h-9 rounded-xl input-surface flex items-center justify-center"><i data-lucide="x"></i></button></div>
+                <div class="flex items-center gap-3"><img src="${escapeHtml(acc.avatar || '')}" class="w-16 h-16 rounded-full object-cover ring-2 ring-cyan-300"><div><div class="font-extrabold">${escapeHtml(acc.displayName || userId)}</div><div class="text-[10px] opacity-60">@${escapeHtml(acc.username || userId)}</div><div class="text-xs mt-1 ${online ? 'text-emerald-300' : 'text-slate-300'}">${online ? '● Online' : '● Offline'}</div></div></div>
+                <div class="space-y-2 text-xs">
+                    <div class="input-surface rounded-xl p-3 flex justify-between gap-3"><span class="opacity-60">Terakhir membaca pesan</span><b class="text-right">${escapeHtml(formatChatLastRead(d.chatLastReadAt))}</b></div>
+                    <div class="input-surface rounded-xl p-3 flex justify-between gap-3"><span class="opacity-60">Baterai</span><b>${escapeHtml(battery)}</b></div>
+                    <div class="input-surface rounded-xl p-3 flex justify-between gap-3"><span class="opacity-60">Jaringan</span><b class="text-right">${escapeHtml(d.network || 'Tidak tersedia')}</b></div>
+                    <div class="input-surface rounded-xl p-3 flex justify-between gap-3"><span class="opacity-60">Browser / Sistem</span><b class="text-right">${escapeHtml(d.deviceInfo?.browser || '-') } / ${escapeHtml(d.deviceInfo?.os || '-')}</b></div>
+                </div><p class="text-[9px] opacity-50">Data berasal dari Firebase. Browser tidak dapat membaca SSID Wi-Fi atau nama operator SIM secara langsung.</p></div>`;
+            modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+            document.body.appendChild(modal); if (window.lucide) lucide.createIcons({root:modal});
         }
 
         function renderChatTab() {
@@ -4427,20 +4474,15 @@
                             <i data-lucide="arrow-left" class="w-4 h-4"></i>
                         </button>
                         <div class="relative shrink-0">
-                            <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openProfileMenu('${partner.id}')" role="button" alt="${partner.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ${isPartnerOnline ? 'ring-emerald-400' : 'ring-slate-500'} cursor-pointer shadow-lg">
+                            <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openChatAccountInfo('${partner.id}')" role="button" alt="${partner.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ${isPartnerOnline ? 'ring-emerald-400' : 'ring-slate-500'} cursor-pointer shadow-lg">
                             <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${isPartnerOnline ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'} ring-2 ring-[#090d16]"></span>
                         </div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                                <h2 class="text-base sm:text-lg font-extrabold truncate">${escapeHtml(partner.displayName)}</h2>
-                                <span id="chat-partner-online-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${isPartnerOnline ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-400 border border-white/10'}">
-                                    <span class="w-1.5 h-1.5 rounded-full ${isPartnerOnline ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
-                                    ${isPartnerOnline ? 'ONLINE' : 'OFFLINE'}
-                                </span>
+                                <button type="button" onclick="openChatAccountInfo('${partner.id}')" class="text-base sm:text-lg font-extrabold truncate text-left">${escapeHtml(partner.displayName)}</button>
+
                             </div>
-                            <p class="text-xs ${isPartnerOnline ? 'text-emerald-300' : 'opacity-65'} truncate mt-0.5">
-                                ${isPartnerOnline ? `${partner.mood.emoji} ${partner.mood.label}` : `${escapeHtml(partner.device?.lastSeen || 'Offline')} • ${escapeHtml(partner.device.street || '')}`}
-                            </p>
+                            <p id="chat-partner-presence" class="text-[10px] ${isPartnerOnline ? 'text-emerald-300' : 'opacity-65'} truncate mt-0.5">${isPartnerOnline ? '● Online' : `● Offline • ${escapeHtml(partner.device?.lastSeen || 'Terakhir dilihat tidak diketahui')}`}</p>
                         </div>
                     </div>
                     ${chatSelectMode ? `
@@ -4502,10 +4544,12 @@
                                     ` : ''}
 
                                     ${isImage && (msg.imageUrl || msg.fileUrl || msg.imageDataUrl) ? `
-                                        <div class="mb-1.5 rounded-xl overflow-hidden border border-white/15 bg-black/30">
-                                            <img src="${escapeHtml(msg.imageUrl || msg.fileUrl || msg.imageDataUrl)}" alt="Foto" class="max-h-52 w-full object-cover block">
-                                        </div>
-                                        ${msg.text ? `<p class="text-xs leading-relaxed chat-message-text mt-1">${escapeHtml(msg.text)}</p>` : ''}
+                                        <div class="mb-1.5 rounded-xl overflow-hidden border border-white/15 bg-black/30"><img src="${escapeHtml(msg.imageUrl || msg.fileUrl || msg.imageDataUrl)}" alt="Foto" class="max-h-52 w-full object-contain block"></div>
+                                        <a href="${escapeHtml(msg.fileUrl || msg.imageUrl || msg.imageDataUrl)}" download="${escapeHtml(msg.fileName || 'foto')}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 mt-1 text-[10px] font-extrabold underline"><i data-lucide="download" class="w-3 h-3"></i> Unduh foto</a>
+                                        ${msg.text && msg.text !== '📷 Foto' ? `<p class="text-xs leading-relaxed chat-message-text mt-1">${escapeHtml(msg.text)}</p>` : ''}
+                                    ` : msg.type === 'file' ? `
+                                        <div class="min-w-[180px] flex items-center gap-2.5 rounded-xl bg-black/20 p-2"><i data-lucide="file" class="w-7 h-7 shrink-0 text-cyan-200"></i><div class="min-w-0 flex-1"><div class="text-xs font-bold break-all">${escapeHtml(msg.fileName || 'Lampiran')}</div><div class="text-[9px] opacity-70">${escapeHtml(msg.fileType || 'File')} • ${((Number(msg.fileSize)||0)/1024/1024).toFixed(2)} MB</div></div></div>
+                                        <a href="${escapeHtml(msg.fileUrl || '#')}" download="${escapeHtml(msg.fileName || 'unduhan')}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 mt-1 text-[10px] font-extrabold underline"><i data-lucide="download" class="w-3 h-3"></i> Unduh file</a>
                                     ` : isVn ? `
                                         <div class="flex items-center gap-2.5 min-w-[175px]">
                                             <button type="button" onclick="togglePlayVoiceNote('${msg.id}')" data-vn-play="${escapeHtml(msg.id)}" class="w-8 h-8 rounded-full ${isMine ? 'bg-white/20 text-white' : 'rgb-btn-gradient text-white'} flex items-center justify-center shrink-0 active:scale-90 transition">
@@ -5898,7 +5942,7 @@
             <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 fade-in">
                 <header class="app-main-header -mx-4 -mt-4 mb-1 border-b border-white/10 bg-slate-950/65 backdrop-blur-xl flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openProfileMenu('${partner.id}')" role="button" alt="${partner.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ring-cyan-400 shrink-0 cursor-pointer shadow-lg">
+                        <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openChatAccountInfo('${partner.id}')" role="button" alt="${partner.displayName}" class="header-avatar-lg rounded-full object-cover ring-2 ring-cyan-400 shrink-0 cursor-pointer shadow-lg">
                         <div class="min-w-0">
                             <h1 class="text-base sm:text-lg font-extrabold truncate">Panggilan</h1>
                             <p class="text-xs text-cyan-300 truncate mt-0.5">Suara & Video HD dengan ${escapeHtml(partner.displayName)}</p>
@@ -5908,7 +5952,7 @@
 
                 <div class="card-surface rgb-border-glow rounded-3xl p-4 space-y-3 text-center">
                     <div class="relative inline-block">
-                        <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openProfileMenu('${partner.id}')" role="button" alt="${partner.displayName}" class="w-16 h-16 rounded-full object-cover ring-2 ring-pink-400 mx-auto cursor-pointer">
+                        <img data-profile-avatar="${partner.id}" src="${partner.avatar}" onclick="openChatAccountInfo('${partner.id}')" role="button" alt="${partner.displayName}" class="w-16 h-16 rounded-full object-cover ring-2 ring-pink-400 mx-auto cursor-pointer">
                         <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${partner.device.online ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'} ring-2 ring-[#090d16]"></span>
                     </div>
                     <div>
@@ -6059,6 +6103,13 @@
                     subtitle: `Skala teks saat ini: ${fontPct}%`
                 },
                 {
+                    id: 'header',
+                    icon: 'panel-top',
+                    iconBg: 'bg-indigo-500/20 text-indigo-300',
+                    title: 'Ukuran Header',
+                    subtitle: `Skala header saat ini: ${Math.round((appState.headerScale || 1) * 100)}%`
+                },
+                {
                     id: 'icon',
                     icon: 'sparkles',
                     iconBg: 'bg-purple-500/20 text-purple-300',
@@ -6129,6 +6180,15 @@
                         </div>
                     </div>
                 `;
+            } else if (sec === 'header') {
+                const headerPct = Math.round((appState.headerScale || 1) * 100);
+                detailHtml = `
+                    <div class="input-surface rounded-2xl p-4 space-y-3 fade-in">
+                        <div class="flex items-center justify-between"><span class="text-xs font-extrabold">Ukuran Header</span><span id="slider-header-badge" class="text-xs font-mono-tech font-extrabold text-indigo-300">${headerPct}%</span></div>
+                        <input type="range" min="0.80" max="1.30" step="0.01" value="${appState.headerScale || 1}" oninput="updateHeaderScaleSetting(this.value)" class="wandaka-slider">
+                        <div class="flex justify-between text-[10px] opacity-60"><span>80% Ringkas</span><span>100% Normal</span><span>130% Besar</span></div>
+                        <button type="button" onclick="updateHeaderScaleSetting(1); renderApp()" class="w-full rounded-xl py-2 input-surface text-xs font-bold">Reset Header</button>
+                    </div>`;
             } else if (sec === 'icon') {
                 detailHtml = `
                     <div class="space-y-3.5 fade-in">
@@ -6453,6 +6513,15 @@
             if (window.lucide) lucide.createIcons({ root: modal });
         }
 
+        function openKitaUploadChooser() {
+            if (!isKitaAdmin()) { showToast('Fitur unggahan hanya tersedia untuk Murasaki.', 'lock'); return; }
+            const old = document.getElementById('kita-upload-chooser'); old?.remove();
+            const modal = document.createElement('div'); modal.id = 'kita-upload-chooser';
+            modal.className = 'fixed inset-0 z-[100021] bg-black/70 backdrop-blur-sm flex items-center justify-center p-5';
+            modal.innerHTML = `<div class="card-surface w-full max-w-xs rounded-3xl p-4 space-y-3"><div class="font-extrabold text-sm">Unggahan Foto Ruang Kita</div><p class="text-xs opacity-65">Pilih bingkai yang ingin diganti. Foto akan disimpan ke Firebase dan tampil di kedua akun.</p><button class="w-full input-surface rounded-2xl p-3 text-left text-sm font-bold" onclick="document.getElementById('kita-upload-chooser')?.remove();openKitaPhotoActions('photo1')">📷 Ganti Foto BG 1</button><button class="w-full input-surface rounded-2xl p-3 text-left text-sm font-bold" onclick="document.getElementById('kita-upload-chooser')?.remove();openKitaPhotoActions('photo2')">📷 Ganti Foto BG 2</button><button class="w-full py-2 text-xs opacity-60" onclick="document.getElementById('kita-upload-chooser')?.remove()">Tutup</button></div>`;
+            modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); }); document.body.appendChild(modal);
+        }
+
         function renderUsTab() {
             bindKitaPhotosRealtimeSync();
             const me = getMe();
@@ -6465,6 +6534,7 @@
                         <img data-profile-avatar="${me.id}" src="${me.avatar}" onclick="openProfileMenu('${me.id}')" role="button" title="Kelola foto profil" alt="${escapeHtml(me.displayName)}" class="header-avatar-lg rounded-full object-cover ring-2 ring-cyan-400 shrink-0 cursor-pointer shadow-lg">
                         <div class="min-w-0"><h1 class="text-base sm:text-lg font-extrabold truncate">Ruang Kita</h1><p class="text-xs text-pink-300 truncate mt-0.5">${escapeHtml(me.displayName)} & ${escapeHtml(partner.displayName)}</p></div>
                     </div>
+                    ${(appState.currentUser === 'murasaki' && isKitaAdmin()) ? `<button type="button" onclick="openKitaUploadChooser()" class="px-3 h-10 rounded-xl input-surface text-[11px] font-extrabold flex items-center gap-1.5 shrink-0"><i data-lucide="plus" class="w-4 h-4"></i> Unggahan (+)</button>` : ``}
                     <button type="button" onclick="openSettingsModal('menu')" aria-label="Pengaturan" title="Pengaturan" class="w-11 h-11 rounded-2xl rgb-btn-gradient text-white flex items-center justify-center shadow-lg shrink-0 active:scale-95 transition"><i data-lucide="settings" class="w-5 h-5"></i></button>
                 </header>
 
@@ -6486,13 +6556,12 @@
                             return `<div class="kita-romantic-frame min-w-0 min-h-0 ${adminCanManage ? '' : 'pointer-events-none select-none'}" data-kita-photo-slot="${slot}">
                                 <div class="kita-romantic-inner">
                                     <img src="${escapeHtml(src)}" alt="Foto kenangan ${idx + 1}" draggable="false" oncontextmenu="return false" class="w-full h-full object-cover pointer-events-none select-none">
-                                    <div class="kita-heart-beat" aria-hidden="true"><span>♥</span></div>
                                     <div class="absolute bottom-0 inset-x-0 px-2 py-3 text-center bg-gradient-to-t from-black/75 to-transparent text-[10px] font-extrabold tracking-wide pointer-events-none select-none">KENANGAN KITA <span class="text-pink-300">♥</span></div>
-                                    ${adminCanManage ? `<button type="button" onclick="event.stopPropagation(); openKitaPhotoActions('${slot}')" class="kita-upload-badge w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition" aria-label="Kelola foto ${idx + 1}: lihat atau unggah" title="Edit Photo 1 / 2 — Lihat atau Unggah Foto"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
                                 </div>
                             </div>`;
                         }).join('')}
                     </div>
+                    <div class="kita-heart-beat kita-heart-center" aria-hidden="true"><span>♥</span></div>
 
                     <section id="kita-bottom-sheet" style="height:${kitaSheetHeightPct}%" class="kita-realtrack-sheet absolute left-0 right-0 bottom-0 z-20 rounded-t-3xl flex flex-col overflow-hidden">
                         <div ontouchstart="startKitaSheetDrag(event)" ontouchmove="moveKitaSheetDrag(event)" ontouchend="endKitaSheetDrag()" onmousedown="startKitaSheetDrag(event)" onmousemove="if(event.buttons) moveKitaSheetDrag(event)" onmouseup="endKitaSheetDrag()" onmouseleave="endKitaSheetDrag()" class="pt-3 pb-3 px-4 flex flex-col items-center cursor-grab touch-none shrink-0 select-none" role="button" aria-label="Geser untuk membuka pilihan Ruang Kita">
@@ -6554,6 +6623,12 @@
             }
             if (tabId === 'rahul') scrollRahulBottom();
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && appState.currentUser && appState.activeTab === 'chat') {
+                markIncomingMessagesAsReadInFirebase();
+            }
+        });
 
         // Navigasi sentuh antar-tab bawah: kiri = tab berikutnya, kanan = tab sebelumnya.
         (function bindBottomTabSwipe() {
@@ -6628,7 +6703,7 @@
                         ${navItems.map(item => {
                             const active = appState.activeTab === item.id;
                             return `
-                                <button type="button" onclick="switchTab('${item.id}')" class="bottom-nav-btn relative rounded-2xl flex flex-col items-center justify-center ${active ? 'rgb-btn-gradient text-white shadow-lg' : 'text-slate-400 hover:text-white'}">
+                                <button type="button" onclick="switchTab('${item.id}')" class="bottom-nav-btn relative rounded-2xl flex flex-col items-center justify-center ${item.id === 'us' ? `nav-kita ${active ? 'nav-kita-active' : ''}` : (active ? 'rgb-btn-gradient text-white shadow-lg' : 'text-slate-400 hover:text-white')}">
                                     ${item.imgSrc
                                         ? `<img src="${item.imgSrc}" alt="${item.label}" class="bottom-nav-img rounded-md object-cover shadow-sm" onerror="this.style.display='none';">`
                                         : `<i data-lucide="${item.icon}" class="w-4 h-4"></i>`}
@@ -6885,6 +6960,8 @@
             try {
                 const rawPrefs = JSON.parse(localStorage.getItem(STORAGE_KEY_UI_PREFS) || 'null');
                 if (rawPrefs) {
+                    appState.headerScale = Math.min(1.3, Math.max(0.8, Number(rawPrefs.headerScale) || 1));
+                    document.documentElement.style.setProperty('--app-header-scale', String(appState.headerScale));
                     applyUiScalePreferences(
                         rawPrefs.fontScale || 1,
                         rawPrefs.iconScale || 1,
@@ -6954,6 +7031,29 @@
         }
     
         document.addEventListener('DOMContentLoaded', loadVisualEffectPreferences, { once: true });
+</script>
+<div id="wandaka-login-cursor" aria-hidden="true"></div>
+<script>
+(() => {
+  const cursor = document.getElementById('wandaka-login-cursor');
+  if (!cursor) return;
+  const isLoginVisible = () => {
+    const lock = document.getElementById('lockScreen');
+    const user = document.getElementById('login-user');
+    const visible = el => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
+    return visible(lock) || visible(user);
+  };
+  let lastX = 0, lastY = 0;
+  document.addEventListener('mousemove', event => {
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches && isLoginVisible()) {
+      lastX = event.clientX; lastY = event.clientY;
+      cursor.style.left = lastX + 'px'; cursor.style.top = lastY + 'px'; cursor.style.opacity = '1';
+    } else cursor.style.opacity = '0';
+  }, {passive:true});
+  document.addEventListener('mouseleave', () => cursor.style.opacity = '0');
+  const observer = new MutationObserver(() => { if (!isLoginVisible()) cursor.style.opacity = '0'; });
+  observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['style','class','hidden']});
+})();
 </script>
 </body>
 </html>
