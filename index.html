@@ -29,6 +29,7 @@
     <!-- Firebase Compat SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
     <!-- Lucide Icons -->
@@ -592,6 +593,8 @@
         let rtdbApp = null;
         let rtdb = null;
         let firebaseStorage = null;
+        let firebaseAuth = null;
+        let firebaseAuthReady = null;
         let profileAvatarListeners = {};
         let profileNameListeners = {};
         let activeProfileViewerUid = null;
@@ -599,6 +602,13 @@
         let boundVisualEffectsUserId = null;
         let boundCallHistoryUserId = null;
         let visualEffectsWriteTimer = null;
+
+        // Email Firebase untuk setiap username Wandaka. Username yang dilihat
+        // pengguna tetap 'murasaki' dan 'harsifan'; email hanya untuk Firebase Auth.
+        const FIREBASE_LOGIN_EMAILS = {
+            murasaki: 'murasakiandreass@gmai.com',
+            harsifan: 'rahulfanny02@gmail.com'
+        };
 
         let webrtcPeerConnection = null;
         let webrtcLocalStream = null;
@@ -1604,6 +1614,14 @@
                 }
                 rtdb = rtdbApp.database();
                 firebaseStorage = rtdbApp.storage();
+                // Firebase Authentication memakai Email/Password. Username Wandaka
+                // tetap dipertahankan di UI; email dipetakan secara internal saat login.
+                if (typeof rtdbApp.auth === 'function') {
+                    firebaseAuth = rtdbApp.auth();
+                    firebaseAuthReady = firebaseAuth.currentUser
+                        ? Promise.resolve(firebaseAuth.currentUser)
+                        : Promise.resolve(null);
+                }
                 return rtdb;
             } catch (err) {
                 console.error('Firebase gagal diinisialisasi:', err);
@@ -1923,6 +1941,30 @@
             renderApp();
         }
 
+        async function signInWandakaFirebaseAuth(userId, password) {
+            const email = FIREBASE_LOGIN_EMAILS[userId];
+            if (!email) throw new Error(`Email Firebase untuk akun ${userId} belum dipetakan.`);
+            const dbRef = initFirebaseRealtimeEngine();
+            if (!dbRef || !firebaseAuth) throw new Error('Firebase Authentication tidak dapat diinisialisasi. Periksa SDK dan konfigurasi Firebase.');
+            try {
+                const credential = await firebaseAuth.signInWithEmailAndPassword(email, password);
+                firebaseAuthReady = Promise.resolve(credential.user);
+                return credential.user;
+            } catch (error) {
+                console.error('Firebase Email/Password sign-in gagal:', error);
+                const messages = {
+                    'auth/invalid-email': `Format email Firebase untuk ${userId} tidak valid. Periksa alamat pada FIREBASE_LOGIN_EMAILS.`,
+                    'auth/user-not-found': `Email Firebase ${email} belum terdaftar di Authentication.`,
+                    'auth/wrong-password': 'Password Firebase tidak cocok dengan password yang dimasukkan.',
+                    'auth/invalid-credential': 'Email atau password Firebase salah. Pastikan password akun Email/Password sama dengan password Wandaka.',
+                    'auth/operation-not-allowed': 'Metode Email/Password belum diaktifkan pada Firebase Authentication.',
+                    'auth/network-request-failed': 'Tidak dapat terhubung ke Firebase Authentication. Periksa koneksi internet.',
+                    'auth/too-many-requests': 'Terlalu banyak percobaan login. Coba kembali beberapa saat lagi.'
+                };
+                throw new Error(`${messages[error?.code] || 'Firebase Authentication gagal.'} (Kode: ${error?.code || 'unknown'})`);
+            }
+        }
+
         async function handleLoginForm(e) {
             if (e) e.preventDefault();
             const userInput = document.getElementById('login-user');
@@ -2010,6 +2052,11 @@
                     return;
                 }
 
+                // Autentikasi Firebase menggunakan email yang dipetakan,
+                // sementara pengguna tetap mengetik username Wandaka.
+                setStatus('Memverifikasi akun ke Firebase…', false);
+                await signInWandakaFirebaseAuth(acc.id, p);
+
                 saveCredentialsCacheLocal();
                 try {
                     if (remember) localStorage.setItem(STORAGE_KEY_REMEMBERED_ACCOUNT, acc.id);
@@ -2019,8 +2066,9 @@
                 quickLogin(acc.id);
             } catch (err) {
                 console.error('Login error:', err);
-                setStatus('Terjadi kendala saat login. Periksa koneksi lalu coba lagi.');
-                showToast('Tidak dapat memproses login saat ini.', 'alert-circle');
+                const message = err?.message || 'Terjadi kendala saat login. Periksa koneksi lalu coba lagi.';
+                setStatus(message);
+                showToast(message, 'alert-circle');
             } finally {
                 if (submitButton && document.body.contains(submitButton)) {
                     submitButton.disabled = false;
@@ -4391,13 +4439,45 @@
 
         // Upload resumable ke Firebase Storage. Progress diperbarui langsung di UI;
         // URL baru ditulis ke Realtime Database setelah file selesai tersimpan.
-        function uploadFileToFirebaseStorage(file, path, metadata = {}) {
-            if (!firebaseStorage) return Promise.reject(new Error('Firebase Storage belum tersedia.'));
-            const task = firebaseStorage.ref(path).put(file, {
-                contentType: file.type || 'application/octet-stream',
-                customMetadata: metadata
-            });
+        function firebaseUploadErrorMessage(error) {
+            const code = error?.code || 'unknown';
+            const raw = error?.message || String(error || 'Kesalahan tidak diketahui');
+            const hints = {
+                'storage/unauthorized': 'Akses ditolak oleh Firebase Storage Rules. Pastikan pengguna sudah terautentikasi dan Rules mengizinkan write.',
+                'auth/operation-not-allowed': 'Metode Email/Password belum diaktifkan. Aktifkan Firebase Console > Authentication > Sign-in method > Email/Password.',
+                'auth/configuration-not-found': 'Firebase Authentication belum dikonfigurasi pada project ini.',
+                'auth/invalid-credential': 'Email atau password Firebase salah. Periksa pemetaan email dan password akun.',
+                'auth/user-not-found': 'Email akun belum terdaftar pada Firebase Authentication.',
+                'auth/wrong-password': 'Password Firebase tidak cocok.',
+                'auth/network-request-failed': 'Koneksi ke Firebase Authentication gagal. Periksa jaringan atau pemblokir koneksi.',
+                'storage/unauthenticated': 'Firebase Storage meminta autentikasi. Akun login aplikasi saat ini belum tentu merupakan Firebase Auth.',
+                'storage/bucket-not-found': 'Bucket Storage tidak ditemukan. Periksa nilai storageBucket pada konfigurasi Firebase.',
+                'storage/project-not-found': 'Project Firebase tidak ditemukan atau konfigurasi project salah.',
+                'storage/quota-exceeded': 'Kuota Firebase Storage sudah terlampaui.',
+                'storage/canceled': 'Unggahan dibatalkan.',
+                'storage/retry-limit-exceeded': 'Koneksi terputus terlalu lama; batas percobaan ulang tercapai.',
+                'storage/unknown': 'Firebase Storage gagal. Periksa konfigurasi bucket, Rules, dan koneksi.'
+            };
+            return `${hints[code] || 'Firebase menolak atau gagal memproses unggahan.'} (Kode: ${code}) ${raw}`;
+        }
+
+        async function uploadFileToFirebaseStorage(file, path, metadata = {}) {
+            if (!firebaseStorage) throw new Error('Firebase Storage belum tersedia. Pastikan SDK Storage dimuat dan konfigurasi Firebase valid.');
+            if (!file || typeof file.size !== 'number') throw new Error('Objek file tidak valid.');
+            // Semua unggahan harus memakai sesi Email/Password milik pengguna aktif.
+            if (firebaseAuthReady) await firebaseAuthReady;
+            if (!firebaseAuth || !firebaseAuth.currentUser) {
+                throw new Error('Pengguna belum terautentikasi ke Firebase. Keluar lalu masuk kembali menggunakan username dan password Wandaka.');
+            }
+            let task;
+            try {
+                task = firebaseStorage.ref().child(path).put(file, {
+                    contentType: file.type || 'application/octet-stream',
+                    customMetadata: Object.fromEntries(Object.entries(metadata || {}).map(([k, v]) => [k, String(v)]))
+                });
+            } catch (error) { return Promise.reject(error); }
             return new Promise((resolve, reject) => {
+                let settled = false;
                 let lastPercent = -1;
                 task.on('state_changed', snapshot => {
                     const percent = snapshot.totalBytes
@@ -4407,11 +4487,22 @@
                         lastPercent = percent;
                         updateFirebaseUploadProgress(percent, file.name || 'File');
                     }
-                }, reject, async () => {
+                }, error => {
+                    if (settled) return;
+                    settled = true;
+                    document.getElementById('wandaka-firebase-upload-progress')?.remove();
+                    reject(new Error(firebaseUploadErrorMessage(error)));
+                }, async () => {
+                    if (settled) return;
+                    settled = true;
                     try {
                         const url = await task.snapshot.ref.getDownloadURL();
+                        updateFirebaseUploadProgress(100, file.name || 'File');
                         resolve({ url, path, ref: task.snapshot.ref });
-                    } catch (error) { reject(error); }
+                    } catch (error) {
+                        document.getElementById('wandaka-firebase-upload-progress')?.remove();
+                        reject(new Error(firebaseUploadErrorMessage(error)));
+                    }
                 });
             });
         }
@@ -4474,7 +4565,7 @@
                 scheduleOutgoingReadReceipt(msgId);
             } catch (err) {
                 console.error('Upload chat gagal:', err);
-                showToast('Gagal mengunggah file. Periksa aturan Firebase Storage.', 'alert-circle');
+                showToast(`Gagal mengunggah: ${err?.message || firebaseUploadErrorMessage(err)}`, 'alert-circle');
             }
         }
         async function handleChatImageSelected(event) {
@@ -5154,33 +5245,47 @@
             const files = Array.from(input?.files || []);
             if (input) input.value = '';
             const dbRef = initFirebaseRealtimeEngine();
+            if (!files.length) return;
+            if (!dbRef || !firebaseStorage || !appState.currentUser) {
+                showToast('Firebase belum siap. Periksa koneksi dan konfigurasi Firebase.', 'alert-circle');
+                return;
+            }
             for (const file of files) {
-                if (file.size > 15 * 1024 * 1024) { showToast(`${file.name} terlalu besar (maks 15 MB).`, 'alert-circle'); continue; }
-                const exists = window.rahulPendingFiles.some(f => f.name === file.name && f.size === file.size);
-                if (exists) continue;
-                window.rahulPendingFiles.push(file);
-                renderRahulAttachmentStatus();
-                // Simpan file ke Firebase Storage segera setelah dipilih, bukan menunggu tombol kirim.
-                if (!dbRef || !firebaseStorage || !appState.currentUser) {
-                    showToast('Firebase belum siap. File tetap dilampirkan, tetapi belum tersimpan ke server.', 'alert-circle');
+                if (file.size > 15 * 1024 * 1024) {
+                    showToast(`${file.name} terlalu besar (maks 15 MB).`, 'alert-circle');
                     continue;
                 }
+                const fileKey = `${file.name}:${file.size}`;
+                if (window.rahulPendingFiles.some(f => f.name === file.name && f.size === file.size)) continue;
+                window.rahulPendingFiles.push(file);
+                renderRahulAttachmentStatus();
                 const safeName = String(file.name || 'lampiran').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100);
                 const path = `rahulAI/attachments/${appState.currentUser}/${Date.now()}_${safeName}`;
                 try {
                     const uploaded = await uploadFileToFirebaseStorage(file, path, {
                         uploadedBy: appState.currentUser,
-                        originalName: String(file.name || safeName),
+                        originalName: file.name || safeName,
                         source: 'rahul-ai'
                     });
-                    window.rahulUploadedFiles[`${file.name}:${file.size}`] = {
-                        name: file.name, type: file.type || 'application/octet-stream', size: file.size,
-                        url: uploaded.url, storagePath: path, uploadedAt: Date.now(), uploadedBy: appState.currentUser
+                    const record = {
+                        name: file.name,
+                        type: file.type || 'application/octet-stream',
+                        size: file.size,
+                        url: uploaded.url,
+                        downloadURL: uploaded.url,
+                        storagePath: path,
+                        uploadedAt: firebase.database.ServerValue.TIMESTAMP,
+                        uploadedBy: appState.currentUser
                     };
-                    await dbRef.ref(`shared/rahulAI/attachments/${appState.currentUser}/${Date.now()}`).set(window.rahulUploadedFiles[`${file.name}:${file.size}`]);
-                    showToast(`${file.name} berhasil diunggah ke Firebase.`, 'check-circle');
+                    const attachmentRef = dbRef.ref(`shared/rahulAI/attachments/${appState.currentUser}`).push();
+                    await attachmentRef.set(record);
+                    window.rahulUploadedFiles[fileKey] = { ...record, uploadedAt: Date.now(), databaseKey: attachmentRef.key };
+                    showToast(`${file.name} berhasil tersimpan di Firebase Storage dan Database.`, 'check-circle');
                 } catch (err) {
-                    showToast(`Gagal mengunggah ${file.name}: ${err?.message || 'Kesalahan Firebase'}`, 'alert-circle');
+                    console.error('Unggahan Rahul AI gagal:', err);
+                    const message = firebaseUploadErrorMessage(err);
+                    showToast(`Gagal mengunggah ${file.name}: ${message}`, 'alert-circle');
+                    // File tetap terlihat sebagai lampiran lokal, tetapi tidak diberi status berhasil.
                 }
                 renderRahulAttachmentStatus();
             }
@@ -5300,12 +5405,15 @@
                 ? `Konteks pesan yang dibalas (${replySnapshot.senderName}: "${replySnapshot.text}"):\n${basePrompt}`
                 : basePrompt;
 
+            const attachmentMeta = files.map(f => window.rahulUploadedFiles[`${f.name}:${f.size}`]).filter(Boolean);
+            if (files.length && attachmentMeta.length !== files.length) {
+                showToast('Ada lampiran yang belum berhasil diunggah ke Firebase. Kirim dibatalkan agar tidak kehilangan lampiran.', 'alert-circle');
+                return;
+            }
             if (input) input.value = '';
             window.rahulPendingFiles = [];
             window.rahulUploadedFiles = {};
             renderRahulAttachmentStatus();
-
-            const attachmentMeta = files.map(f => window.rahulUploadedFiles[`${f.name}:${f.size}`]).filter(Boolean);
             const userDisplay = files.length ? `${basePrompt}\n\n📎 Lampiran: ${files.map(f => f.name).join(', ')}` : basePrompt;
             appState.rahulMessages.push({
                 id: 'ra_u_' + Date.now(),
@@ -6567,7 +6675,8 @@
             } catch (err) {
                 console.error('Upload foto Ruang Kita gagal:', err);
                 document.getElementById('wandaka-firebase-upload-progress')?.remove();
-                showToast('Gagal mengunggah foto. Periksa koneksi dan aturan Firebase Storage.', 'alert-circle');
+                const detail = firebaseUploadErrorMessage(err);
+                showToast(`Gagal mengunggah foto: ${detail}`, 'alert-circle');
             }
         }
 
