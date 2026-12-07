@@ -571,6 +571,7 @@
         const GEMINI_KEY_STORAGE = 'wandaka_gemini_api_key_v1';
         const GEMINI_MODELS = ['gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
         window.rahulPendingFiles = window.rahulPendingFiles || [];
+        window.rahulUploadedFiles = window.rahulUploadedFiles || {};
 
         const STORAGE_KEY_SESSION = 'wandaka_realtrack_session_v4';
         const STORAGE_KEY_REMEMBERED_ACCOUNT = 'wandaka_remembered_account_v1';
@@ -4388,16 +4389,61 @@
             renderApp();
         }
 
+        // Upload resumable ke Firebase Storage. Progress diperbarui langsung di UI;
+        // URL baru ditulis ke Realtime Database setelah file selesai tersimpan.
+        function uploadFileToFirebaseStorage(file, path, metadata = {}) {
+            if (!firebaseStorage) return Promise.reject(new Error('Firebase Storage belum tersedia.'));
+            const task = firebaseStorage.ref(path).put(file, {
+                contentType: file.type || 'application/octet-stream',
+                customMetadata: metadata
+            });
+            return new Promise((resolve, reject) => {
+                let lastPercent = -1;
+                task.on('state_changed', snapshot => {
+                    const percent = snapshot.totalBytes
+                        ? Math.min(100, Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100))
+                        : 0;
+                    if (percent !== lastPercent) {
+                        lastPercent = percent;
+                        updateFirebaseUploadProgress(percent, file.name || 'File');
+                    }
+                }, reject, async () => {
+                    try {
+                        const url = await task.snapshot.ref.getDownloadURL();
+                        resolve({ url, path, ref: task.snapshot.ref });
+                    } catch (error) { reject(error); }
+                });
+            });
+        }
+
+        function updateFirebaseUploadProgress(percent, fileName) {
+            let box = document.getElementById('wandaka-firebase-upload-progress');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'wandaka-firebase-upload-progress';
+                box.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[100100] w-[min(90vw,360px)] card-surface rounded-2xl p-3 shadow-2xl border border-cyan-400/30';
+                box.innerHTML = `<div class="flex items-center justify-between gap-3 text-[11px] font-bold text-white mb-2"><span id="wandaka-upload-name" class="truncate"></span><span id="wandaka-upload-percent">0%</span></div><div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="wandaka-upload-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-violet-500" style="width:0%"></div></div>`;
+                document.body.appendChild(box);
+            }
+            const name = box.querySelector('#wandaka-upload-name');
+            const value = box.querySelector('#wandaka-upload-percent');
+            const bar = box.querySelector('#wandaka-upload-bar');
+            if (name) name.textContent = `Mengunggah ${fileName}`;
+            if (value) value.textContent = `${percent}%`;
+            if (bar) bar.style.width = `${percent}%`;
+            if (percent >= 100) setTimeout(() => box.remove(), 900);
+        }
+
         async function uploadChatBlobToFirebase(blob, originalName, folder = 'chatFiles') {
             const db = initFirebaseRealtimeEngine();
-            if (!firebaseStorage || !db) throw new Error('Firebase Storage belum tersedia.');
+            if (!firebaseStorage || !db || !appState.currentUser) throw new Error('Firebase Storage belum tersedia.');
             const safeName = String(originalName || 'file').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100);
             const path = `${folder}/${appState.currentUser}/${Date.now()}_${safeName}`;
-            const snapshot = await firebaseStorage.ref(path).put(blob, {
-                contentType: blob.type || 'application/octet-stream',
-                customMetadata: { uploadedBy: appState.currentUser, originalName: String(originalName || safeName) }
+            const uploaded = await uploadFileToFirebaseStorage(blob, path, {
+                uploadedBy: appState.currentUser,
+                originalName: String(originalName || safeName)
             });
-            return { url: await snapshot.ref.getDownloadURL(), path, name: originalName || safeName };
+            return { url: uploaded.url, path, name: originalName || safeName };
         }
         function triggerChatFileUpload() {
             const fileInput = document.getElementById('chat-any-file-input');
@@ -4416,7 +4462,7 @@
                 const newMsg = {
                     id: msgId, sender: appState.currentUser, type: isImage ? 'image' : 'file',
                     imageUrl: isImage ? uploaded.url : null, fileUrl: uploaded.url, filePath: uploaded.path,
-                    fileName: file.name, fileType: file.type || 'application/octet-stream', fileSize: file.size,
+                    fileName: file.name, fileType: file.type || 'application/octet-stream', fileSize: file.size, storagePath: uploaded.path, uploadedAt: firebase.database.ServerValue.TIMESTAMP,
                     text: isImage ? '📷 Foto' : `📎 ${file.name}`, time: formatClockNow(),
                     clientCreatedAt: Date.now(), createdAt: firebase.database.ServerValue.TIMESTAMP,
                     status: 'delivered', reactions: [], replyTo: activeReplyTarget ? { ...activeReplyTarget } : null
@@ -4432,10 +4478,14 @@
             }
         }
         async function handleChatImageSelected(event) {
-            const file = event?.target?.files?.[0]; if (file) await sendUploadedChatFile(file);
+            const input = event?.target, file = input?.files?.[0];
+            try { if (file) await sendUploadedChatFile(file); }
+            finally { if (input) input.value = ''; }
         }
         async function handleChatAnyFileSelected(event) {
-            const file = event?.target?.files?.[0]; if (file) await sendUploadedChatFile(file);
+            const input = event?.target, file = input?.files?.[0];
+            try { if (file) await sendUploadedChatFile(file); }
+            finally { if (input) input.value = ''; }
         }
 
         function openChatAccountInfo(userId) {
@@ -5100,24 +5150,52 @@
             throw new Error(`Tidak ada model yang berhasil. ${lastError}`);
         }
 
-        function handleRahulFiles(input) {
+        async function handleRahulFiles(input) {
             const files = Array.from(input?.files || []);
+            if (input) input.value = '';
+            const dbRef = initFirebaseRealtimeEngine();
             for (const file of files) {
                 if (file.size > 15 * 1024 * 1024) { showToast(`${file.name} terlalu besar (maks 15 MB).`, 'alert-circle'); continue; }
-                if (!window.rahulPendingFiles.some(f => f.name === file.name && f.size === file.size)) window.rahulPendingFiles.push(file);
+                const exists = window.rahulPendingFiles.some(f => f.name === file.name && f.size === file.size);
+                if (exists) continue;
+                window.rahulPendingFiles.push(file);
+                renderRahulAttachmentStatus();
+                // Simpan file ke Firebase Storage segera setelah dipilih, bukan menunggu tombol kirim.
+                if (!dbRef || !firebaseStorage || !appState.currentUser) {
+                    showToast('Firebase belum siap. File tetap dilampirkan, tetapi belum tersimpan ke server.', 'alert-circle');
+                    continue;
+                }
+                const safeName = String(file.name || 'lampiran').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100);
+                const path = `rahulAI/attachments/${appState.currentUser}/${Date.now()}_${safeName}`;
+                try {
+                    const uploaded = await uploadFileToFirebaseStorage(file, path, {
+                        uploadedBy: appState.currentUser,
+                        originalName: String(file.name || safeName),
+                        source: 'rahul-ai'
+                    });
+                    window.rahulUploadedFiles[`${file.name}:${file.size}`] = {
+                        name: file.name, type: file.type || 'application/octet-stream', size: file.size,
+                        url: uploaded.url, storagePath: path, uploadedAt: Date.now(), uploadedBy: appState.currentUser
+                    };
+                    await dbRef.ref(`shared/rahulAI/attachments/${appState.currentUser}/${Date.now()}`).set(window.rahulUploadedFiles[`${file.name}:${file.size}`]);
+                    showToast(`${file.name} berhasil diunggah ke Firebase.`, 'check-circle');
+                } catch (err) {
+                    showToast(`Gagal mengunggah ${file.name}: ${err?.message || 'Kesalahan Firebase'}`, 'alert-circle');
+                }
+                renderRahulAttachmentStatus();
             }
-            renderRahulAttachmentStatus();
-            if (input) input.value = '';
         }
 
         function renderRahulAttachmentStatus() {
             const box = document.getElementById('rahul-attachment-status');
             if (!box) return;
             const files = window.rahulPendingFiles || [];
-            box.innerHTML = files.length ? `<div class="flex flex-wrap gap-1.5">${files.map((f, i) => `<span class="text-[10px] px-2 py-1 rounded-lg bg-cyan-400/10 border border-cyan-300/20 text-cyan-200">📎 ${escapeHtml(f.name)} <button type="button" onclick="removeRahulFile(${i})" class="ml-1 text-rose-300">×</button></span>`).join('')}</div>` : '';
+            box.innerHTML = files.length ? `<div class="flex flex-wrap gap-1.5">${files.map((f, i) => { const uploaded = window.rahulUploadedFiles[`${f.name}:${f.size}`]; return `<span class="text-[10px] px-2 py-1 rounded-lg ${uploaded ? 'bg-emerald-400/10 border-emerald-300/20 text-emerald-200' : 'bg-cyan-400/10 border-cyan-300/20 text-cyan-200'} border">${uploaded ? '☁️' : '📎'} ${escapeHtml(f.name)} ${uploaded ? '✓' : '…'} <button type="button" onclick="removeRahulFile(${i})" class="ml-1 text-rose-300">×</button></span>`; }).join('')}</div>` : '';
         }
 
         function removeRahulFile(index) {
+            const file = window.rahulPendingFiles[index];
+            if (file) delete window.rahulUploadedFiles[`${file.name}:${file.size}`];
             window.rahulPendingFiles.splice(index, 1);
             renderRahulAttachmentStatus();
         }
@@ -5224,15 +5302,18 @@
 
             if (input) input.value = '';
             window.rahulPendingFiles = [];
+            window.rahulUploadedFiles = {};
             renderRahulAttachmentStatus();
 
+            const attachmentMeta = files.map(f => window.rahulUploadedFiles[`${f.name}:${f.size}`]).filter(Boolean);
             const userDisplay = files.length ? `${basePrompt}\n\n📎 Lampiran: ${files.map(f => f.name).join(', ')}` : basePrompt;
             appState.rahulMessages.push({
                 id: 'ra_u_' + Date.now(),
                 role: 'user',
                 text: userDisplay,
                 time: formatClockNow(),
-                replyTo: replySnapshot
+                replyTo: replySnapshot,
+                attachments: attachmentMeta
             });
             const answerId = 'ra_a_' + Date.now();
             appState.rahulMessages.push({ id: answerId, role: 'assistant', text: '', time: formatClockNow() });
@@ -6454,6 +6535,7 @@
                 const photos = snap.val() || {};
                 appState.kitaPhotos = {
                     photo1: photos.photo1 || '', photo2: photos.photo2 || '',
+                    photo1Path: photos.photo1Path || '', photo2Path: photos.photo2Path || '',
                     updatedAt: photos.updatedAt || 0
                 };
                 if (appState.currentUser && appState.activeTab === 'us') renderApp();
@@ -6466,17 +6548,26 @@
             const db = initFirebaseRealtimeEngine();
             if (!db || !firebaseStorage) { showToast('Koneksi Firebase belum tersedia.', 'alert-circle'); return; }
             if (file.size > 12 * 1024 * 1024) { showToast('Ukuran foto maksimal 12 MB.', 'alert-circle'); return; }
-            showToast('Mengunggah foto ke server...', 'cloud-upload');
             try {
-                const path = `shared/wandaka/kitaPhotos/${slot}_${Date.now()}.jpg`;
-                const snapshot = await firebaseStorage.ref(path).put(file, { contentType: file.type });
-                const url = await snapshot.ref.getDownloadURL();
-                await db.ref(`shared/wandaka/kitaPhotos/${slot}`).set(url);
-                await db.ref('shared/wandaka/kitaPhotos/updatedAt').set(firebase.database.ServerValue.TIMESTAMP);
-                showToast('Foto berhasil diperbarui untuk kedua pengguna.', 'check-circle');
+                const safeName = String(file.name || 'foto').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
+                const path = `shared/wandaka/kitaPhotos/${slot}/${Date.now()}_${safeName}`;
+                const uploaded = await uploadFileToFirebaseStorage(file, path, {
+                    uploadedBy: appState.currentUser,
+                    slot,
+                    originalName: file.name || safeName
+                });
+                // Satu update atomik agar kedua perangkat menerima URL dan metadata bersamaan.
+                await db.ref('shared/wandaka/kitaPhotos').update({
+                    [slot]: uploaded.url,
+                    [`${slot}Path`]: path,
+                    [`${slot}UpdatedBy`]: appState.currentUser,
+                    updatedAt: firebase.database.ServerValue.TIMESTAMP
+                });
+                showToast('Foto tersimpan di Firebase dan tersinkron ke kedua akun.', 'check-circle');
             } catch (err) {
                 console.error('Upload foto Ruang Kita gagal:', err);
-                showToast('Gagal mengunggah. Periksa koneksi dan aturan Firebase Storage.', 'alert-circle');
+                document.getElementById('wandaka-firebase-upload-progress')?.remove();
+                showToast('Gagal mengunggah foto. Periksa koneksi dan aturan Firebase Storage.', 'alert-circle');
             }
         }
 
